@@ -159,4 +159,22 @@ $('#photoForm').onsubmit=async e=>{e.preventDefault();const status=$('#photoStat
 
 loadInvitation();loadWishes();loadAlbum();
 if('IntersectionObserver' in window){document.documentElement.classList.add('enhanced');const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.08});$$('.reveal').forEach(e=>observer.observe(e))}
+
+async function loadManagedMedia(){
+ try{
+ const media=await rpc('sj_media');
+ if(media.background_video&&validMedia(media.background_video)){
+ CONFIG.backgroundVideoUrl=media.background_video;
+ let bg=document.querySelector('.wedding-backdrop');
+ if(!bg){bg=document.createElement('video');bg.className='wedding-backdrop';bg.muted=true;bg.loop=true;bg.autoplay=true;bg.playsInline=true;bg.preload='metadata';bg.setAttribute('aria-hidden','true');document.body.prepend(bg);$('#open').addEventListener('click',()=>bg.play().catch(()=>{}));}
+ bg.src=media.background_video;bg.play().catch(()=>{});
+ }
+ if(media.music_url&&validMedia(media.music_url)){CONFIG.musicUrl=media.music_url;audio.src=media.music_url;musicInitialized=false;if(document.body.classList.contains('opened'))audio.play().catch(()=>{});}
+ if(Array.isArray(media.gallery)&&media.gallery.length){
+ $('#photos').replaceChildren();
+ media.gallery.filter(validMedia).forEach((url,i)=>{CONFIG.photos[i+3]=url;const frame=document.createElement('div');frame.className='photo';const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Perbesar foto '+(i+1));putPhoto(b,i+3);b.onclick=()=>{putPhoto($('#largePhoto'),i+3);$('#lightbox').showModal()};frame.append(b);$('#photos').append(frame);});
+ }
+ }catch(error){console.warn('Media acara belum dapat dimuat.');}
+}
+loadManagedMedia();
 </script></body></html>
