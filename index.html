@@ -128,7 +128,7 @@ nav #lbl{width:auto;min-width:124px;border-radius:24px;font:600 17px/1 'Cormoran
 <div id="grain" aria-hidden="true"></div>
 <nav aria-label="Bagian undangan"><button id="prev" aria-label="Sebelumnya">‹</button><button id="lbl" aria-expanded="false" aria-controls="menu" title="Buka daftar isi"></button><button id="next" aria-label="Berikutnya">›</button></nav>
 <div id="menu" hidden></div>
-<audio id="lagu" loop preload="none" src="musik.mp3"></audio>
+<audio id="lagu" loop preload="none" src="lagu.mp3"></audio>
 <div id="kupu" aria-hidden="true"></div>
 <div id="cover">
   <div id="paper">
@@ -385,8 +385,14 @@ const lagu=$('#lagu');let mau=false;
 // Lewat pengatur suara Web Audio karena iPhone mengabaikan lagu.volume.
 let ac,gn,pernah=false;
 const siapSuara=()=>{if(ac)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{ac=new A();gn=ac.createGain();gn.gain.value=0;ac.createMediaElementSource(lagu).connect(gn).connect(ac.destination)}catch(e){ac=gn=null}};
-const putar=()=>{mau=true;siapSuara();if(ac&&ac.state!=='running')ac.resume().catch(()=>{});if(!lagu.src||!lagu.paused)return;const lama=pernah?3:12,puncak=.65,awal=.008;if(gn){gn.gain.cancelScheduledValues(0);gn.gain.setValueAtTime(0,ac.currentTime)}else lagu.volume=0;
-  lagu.play().then(()=>{pernah=true;if(gn){const t=ac.currentTime;gn.gain.cancelScheduledValues(0);gn.gain.setValueAtTime(awal,t);gn.gain.exponentialRampToValueAtTime(puncak,t+lama)}else{const t0=performance.now(),n=()=>{const k=Math.min(1,(performance.now()-t0)/1000/lama);lagu.volume=awal*Math.pow(puncak/awal,k);if(k<1&&!lagu.paused)requestAnimationFrame(n)};n()}}).catch(()=>{})};
+// Ubah kekerasan suara dari -> ke secara halus selama "lama" detik
+let giliran=0;
+const suara=(dari,ke,lama)=>{const g=++giliran;if(gn){const t=ac.currentTime;gn.gain.cancelScheduledValues(0);gn.gain.setValueAtTime(dari,t);gn.gain.exponentialRampToValueAtTime(ke,t+lama)}else{const t0=performance.now(),n=()=>{if(g!==giliran||lagu.paused)return;const k=Math.min(1,(performance.now()-t0)/1000/lama);lagu.volume=dari*Math.pow(ke/dari,k);if(k<1)requestAnimationFrame(n)};n()}};
+const puncak=.65,awal=.008;let turun=false;
+const putar=()=>{mau=true;siapSuara();if(ac&&ac.state!=='running')ac.resume().catch(()=>{});if(!lagu.src||!lagu.paused)return;const lama=pernah?3:12;if(gn){gn.gain.cancelScheduledValues(0);gn.gain.setValueAtTime(0,ac.currentTime)}else lagu.volume=0;
+  lagu.play().then(()=>{pernah=true;turun=false;suara(awal,puncak,lama)}).catch(()=>{})};
+// Ujung lagu mengecil 4 detik lalu naik lagi dari awal, supaya pengulangannya tidak terputus mendadak
+lagu.addEventListener('timeupdate',()=>{const sisa=lagu.duration-lagu.currentTime;if(!turun&&sisa<4){turun=true;suara(Math.max(awal,gn?gn.gain.value:lagu.volume),awal,Math.max(.1,sisa-.1))}else if(turun&&sisa>5){turun=false;suara(awal,puncak,3)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)lagu.pause();else if(mau)putar()});
 // Taman ikut bergeser saat HP dimiringkan atau kursor digerakkan
 let mx=0,my=0;const miring=(a,b)=>{const j=v=>Math.max(-1,Math.min(1,v)),s=$('#kaca').style;mx+=(j(a)-mx)*.18;my+=(j(b)-my)*.18;s.setProperty('--mx',(-mx).toFixed(3));s.setProperty('--my',(-my).toFixed(3))};
