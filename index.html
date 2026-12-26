@@ -36,10 +36,10 @@ body{position:fixed;inset:0;font:500 17px/1.35 'Cormorant Garamond',Georgia,seri
 nav{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;background:#3a0d10e8;border:1px solid #d9b46e80;border-radius:99px;padding:3px}
 nav button{width:46px;height:46px;border:0;border-radius:50%;background:none;color:#f5dfb0;font:24px/1 system-ui;cursor:pointer}
 nav button:disabled{opacity:.3}nav span{min-width:104px;text-align:center;font-size:17px;font-weight:600}
-#cover{position:absolute;inset:0;perspective:1500px;perspective-origin:50% 45%;z-index:5;cursor:pointer;transition:opacity 1.3s}
+#lipat{position:absolute;inset:0;perspective:1500px;perspective-origin:50% 45%;pointer-events:none}#cover{position:absolute;inset:0;z-index:5;cursor:pointer;transition:opacity 1.3s}
 #cover:not(.siap){background:#4a0f1a}#cover:not(.siap)>:not(#samar){visibility:hidden}
 /* Marun polos selama gambar amplop dimuat, lalu memudar ke amplop yang sudah tajam */
-#samar{position:absolute;inset:0;z-index:1;pointer-events:none;background:#5a121e radial-gradient(110% 75% at 50% 38%,#73182a,#4a0f1a);transition:opacity .45s ease-out}.siap #samar{opacity:0}.go #samar{display:none}
+#samar{position:absolute;inset:0;z-index:4;pointer-events:none;background:#5a121e radial-gradient(110% 75% at 50% 38%,#73182a,#4a0f1a);transition:opacity .45s ease-out}.siap #samar{opacity:0}.go #samar{display:none}
 #cover.leave{opacity:0}
 #paper{position:absolute;inset:0;background:radial-gradient(120% 75% at 42% 38%,#fbf6ec00 40%,#8d775a5c 100%),var(--serat,none) 0 0/340px,#f3ebdc;color:#4a1a20;text-align:center}
 #paper::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 50% at 50% 48%,#5a4a3c55,#2a1a16cc);transition:opacity 1.9s .5s}
@@ -53,10 +53,10 @@ nav button:disabled{opacity:.3}nav span{min-width:104px;text-align:center;font-s
 /* Cahaya berubah seiring lipatan berputar, bukan mendahuluinya */
 .go .T i{opacity:.16;transition-delay:.6s}.go .L i{opacity:.16;transition-delay:.55s}.go .R i{opacity:.3;transition-delay:.95s}.go .B i{opacity:.34;transition-delay:1.3s}
 .off .flap{visibility:hidden}
-#to{position:absolute;left:19%;right:19%;bottom:max(20px,6.5%);text-align:center;color:#eccfc0;transition:opacity .35s;font-size:16px}
+#to{position:absolute;z-index:2;transform:translateZ(0);left:19%;right:19%;bottom:max(20px,6.5%);text-align:center;color:#eccfc0;transition:opacity .35s;font-size:16px}
 #to b{display:block;font-size:19px;font-weight:600;line-height:1.2;margin:1px 0 12px;overflow-wrap:anywhere}
 #to span{display:block;font-size:16px}
-#open{position:absolute;left:50%;top:49%;border:0;padding:0;background:none;border-radius:50%;opacity:0;transform:translate(-50%,-50%);cursor:pointer;will-change:transform,opacity;transition:transform .7s cubic-bezier(.5,-.5,.6,1),opacity .35s}
+#open{position:absolute;z-index:2;left:50%;top:49%;border:0;padding:0;background:none;border-radius:50%;opacity:0;transform:translate(-50%,-50%);cursor:pointer;will-change:transform,opacity;transition:transform .7s cubic-bezier(.5,-.5,.6,1),opacity .35s}
 #open.jadi{opacity:1}#open img{display:block;width:100%;height:100%}#open:active{transform:translate(-50%,-50%) scale(.96)}#open:focus-visible{outline:2px solid #f6dc9c;outline-offset:-4px}
 #open::after{content:"";position:absolute;inset:10.5%;border-radius:50%;background:linear-gradient(115deg,#fff0 42%,#fffbe0b0 50%,#fff0 58%) 130% 0/300% 100% no-repeat;animation:kilau 6s ease-in-out 1.5s infinite}
 @keyframes kilau{0%,70%{background-position:130% 0}100%{background-position:-30% 0}}
@@ -65,7 +65,7 @@ nav button:disabled{opacity:.3}nav span{min-width:104px;text-align:center;font-s
 @media(prefers-reduced-motion:reduce){#open::after{animation:none}}
 .go #to{opacity:0;pointer-events:none}
 .kata{position:absolute;left:0;right:0;top:44%;transition:opacity .8s}
-.kata.out{opacity:0}
+.kata.out{opacity:0}.polos .br{color:var(--tinta)}.polos .tinta{display:none}
 .br{--tinta:#5a1420;position:relative;display:block;font:400 clamp(34px,calc(var(--lw)*11),50px)/1.28 'Great Vibes',cursive;color:#0000}
 .tinta{position:absolute;left:0;pointer-events:none}
 .tk .ortu{font-size:1.06em;white-space:nowrap}
@@ -77,12 +77,7 @@ nav button:disabled{opacity:.3}nav span{min-width:104px;text-align:center;font-s
 .done{display:none}
 #kupu{position:fixed;left:0;top:0;width:200px;height:200px;margin:-100px;z-index:6;pointer-events:none;opacity:0;will-change:transform;transition:opacity .5s}
 #kupu.ada{opacity:1}
-#kupu{perspective:620px}
-#kupu .sy{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform}
-#kupu .sy img{position:absolute;left:95px;top:0;width:105px;height:200px;transform-origin:5px 50%;will-change:transform}
-#kupu .ki{transform:scaleX(-1)}
-#kupu .bayang{translate:7px 11px;opacity:.3}#kupu .bayang img{left:83px;top:-20px;width:130px;height:240px;transform-origin:17px 50%}
-#kupu .badan{position:absolute;inset:0;width:200px;height:200px}
+#kupu canvas{position:absolute;left:-50px;top:-50px;width:300px;height:320px}
 #m2>svg{top:2400px;height:3565px}@media(min-aspect-ratio:1/1){#m1>svg,#m2>svg{overflow:visible}}
 .ht{position:absolute;color:#4a1a16;text-align:center;font-size:26px;line-height:1.32;font-weight:600}
 .ht h2{font:400 45px/1.1 'Great Vibes',cursive;color:#7c2125}
@@ -187,7 +182,7 @@ nav #lbl{width:auto;min-width:124px;border-radius:24px;font:600 17px/1 'Cormoran
     <div class="kata" id="k2t"><span class="br">Kami akan menikah</span><div class="nm"><span class="br a">Hasanudin</span><span class="br d">&amp;</span><span class="br c">Efani Angreini</span></div></div>
     <div id="skip">Ketuk untuk lanjut</div>
   </div>
-  <div class="flap T"></div><div class="flap B"></div><div class="flap L"></div><div class="flap R"></div>
+  <div id="lipat"><div class="flap T"></div><div class="flap B"></div><div class="flap L"></div><div class="flap R"></div></div>
   <div id="samar" aria-hidden="true"></div><div id="to">Kepada Yth.<b>Bapak/Ibu/Saudara/i</b><span>Ketuk segel untuk membuka</span></div>
   <button id="open" aria-label="Buka undangan"><img src="segel.webp" alt="" draggable="false"></button>
 </div><script>
@@ -401,15 +396,25 @@ const jeda=ms=>new Promise(r=>setTimeout(r,ms,null)),gbr={},ambil=u=>gbr[u]||(gb
 const huruf=(async()=>{const l=document.querySelector('link[rel=stylesheet]');for(let i=0;i<30&&l.media!=='all';i++)await jeda(50);try{await Promise.all(['600 19px "Cormorant Garamond"','500 16px "Cormorant Garamond"','20px Marcellus','60px "Great Vibes"'].map(f=>document.fonts.load(f)))}catch(e){}})();
 let ingin=false;
 // Gambar isi: meja pertama dulu, lalu meja kedua, terakhir lagu
-let sudah=false;const muatIsi=async()=>{if(sudah)return;sudah=true;
-  for(const m of['#kupu','#m1','#m2']){const tunda=[];document.querySelectorAll(m+' [data-href],'+m+' [data-src]').forEach(e=>{const h=e.dataset.href,u=h||e.dataset.src;tunda.push([e,h,u])});
+let sudah=false;const muatIsi=async()=>{if(sudah)return;sudah=true;await muatKupu();
+  for(const m of['#m1','#m2']){const tunda=[];document.querySelectorAll(m+' [data-href],'+m+' [data-src]').forEach(e=>{const h=e.dataset.href,u=h||e.dataset.src;tunda.push([e,h,u])});
     await Promise.all([...new Set(tunda.map(a=>a[2]))].map(ambil));
-    const c=$('#cover').classList;while(m!=='#kupu'&&c.contains('go')&&!c.contains('off'))await jeda(100); // jangan mengganggu animasi buka
+    const c=$('#cover').classList;while(c.contains('go')&&!c.contains('off'))await jeda(100); // jangan mengganggu animasi buka
     tunda.forEach(([e,h,u])=>{e.setAttribute(h?'href':'src',u);e.removeAttribute(h?'data-href':'data-src')})}
   const l=document.getElementById('lagu');if(l.paused&&!l.currentTime){l.preload='auto';l.load()}};
 
-// Kupu-kupu marun renda putih, rancangan sendiri (pembuat-kupu.html): sayap, bayangan, dan badan terpisah
-document.getElementById('kupu').innerHTML=['bayang','sayap'].map(n=>['ka','ki'].map(s=>`<span class="sy ${n} ${s}"><img data-src="d3-${n}m.webp" alt=""></span>`).join('')).join('')+'<img class="badan" data-src="d3-badanm.webp" alt="">';
+// Kupu-kupu marun renda putih, rancangan sendiri (pembuat-kupu.html): sayap, bayangan, dan badan digambar di satu kanvas,
+// supaya di HP tidak ada bagian yang hilang sendirian: tampil utuh atau tidak sama sekali
+const kvKupu=document.createElement('canvas'),ktKupu=kvKupu.getContext('2d');document.getElementById('kupu').append(kvKupu);
+let bagianKupu=null;const muatKupu=async()=>{for(let i=0;i<4&&!bagianKupu;i++){if(i)await jeda(700*i);const g=await Promise.all(['bayang','sayap','badan'].map(n=>new Promise(r=>{const m=new Image;m.onload=()=>r(m);m.onerror=()=>r(null);m.src=`d3-${n}m.webp`+(i?'?u='+i:'')})));if(g.every(Boolean))bagianKupu=g}};
+const lukisKupu=(sudut,h)=>{if(!bagianKupu)return;const [bay,say,bad]=bagianKupu,k=Math.max(1,Math.min(2.6,(devicePixelRatio||1)*besar())),w=Math.round(300*k),t=Math.round(320*k),g=ktKupu;if(kvKupu.width!==w||kvKupu.height!==t){kvKupu.width=w;kvKupu.height=t}
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,t);const P=620;
+  for(const i of[0,1]){const a=sudut[i]/57.3,c=Math.cos(a),p=P/(P-50*Math.sin(a));g.setTransform(i?-k:k,0,0,k,(150+7+16*h)*k,(150+11+34*h)*k);g.globalAlpha=.3-.14*h;g.drawImage(bay,-17*c,-120*p,130*c*p,240*p)}
+  g.globalAlpha=1;
+  // Sayap diputar pada engselnya: irisan tipis yang makin besar ke arah mata
+  for(const i of[0,1]){const a=sudut[i]/57.3,c=Math.cos(a),s=Math.sin(a),W=say.naturalWidth,H=say.naturalHeight,N=Math.abs(sudut[i])<3?1:60,px=x=>x*c*P/(P-x*s);g.setTransform(i?-k:k,0,0,k,150*k,150*k);
+    for(let n=0;n<N;n++){const x0=-5+105*n/N,x1=Math.min(100,-5+105*(n+1)/N+(N>1?.6:0)),X=px(x0),m=(x0+x1)/2,z=P/(P-m*s);g.drawImage(say,(x0+5)/105*W,0,(x1-x0)/105*W,H,X,-100*z,px(x1)-X,200*z)}}
+  g.setTransform(k,0,0,k,150*k,150*k);g.drawImage(bad,-100,-100,200,200)};
 // Terbang: jalur melengkung, badan miring ke arah gerak, naik turun mengikuti kepakan, sesekali melayang
 const tenang=matchMedia('(prefers-reduced-motion:reduce)').matches,KP={x:.5,y:.44,s:.22,r:0,tinggi:0,jalur:null,kunci:'',jam:0,dt:0};
 const lengkung=(P,t)=>{const n=P.length-1,z=Math.min(n-1e-6,Math.max(0,t*n)),i=Math.floor(z),f=z-i,g=k=>P[Math.max(0,Math.min(n,k))],a=g(i-1),b=g(i),c=g(i+1),d=g(i+2);return b.map((_,k)=>.5*(2*b[k]+(c[k]-a[k])*f+(2*a[k]-5*b[k]+4*c[k]-d[k])*f*f+(3*b[k]-a[k]-3*c[k]+d[k])*f*f*f))};
@@ -421,7 +426,7 @@ const gambarKupu=()=>{const k=$('#kupu');if(!k)return false;const p=kpT/kp[0],q=
   // Sayap menekan ke bawah mengangkat badan; saat hinggap hanya bergoyang sedikit
   const angkat=h*(Math.cos(p*Math.PI*2)*-5-Math.sin(t*3.1)*5),goyang=tenang?0:h*Math.sin(t*4.3)*4+(1-h)*Math.sin(t*.8)*1.3;
   k.style.transform=`translate(${W*KP.x}px,${H*KP.y+angkat*KP.s}px) rotate(${KP.r+goyang}deg) scale(${KP.s})`;
-  k.querySelectorAll('.sy').forEach((e,i)=>{e.firstChild.style.transform=`perspective(620px) rotateY(${-(lipat+(i%2?1:-1)*h*Math.sin(t*2.3)*5)}deg)`;if(i<2){e.style.translate=`${7+16*h}px ${11+34*h}px`;e.style.opacity=.3-.14*h}});return true};
+  const miring=h*Math.sin(t*2.3)*5;lukisKupu([lipat-miring,lipat+miring],h);return true};
 const detak=w=>{const dt=Math.min(.05,(w-KP.dt)/1000||0);KP.dt=w;KP.jam+=dt;kpT+=dt;if(kpT>=kp[0]){kpT=0;kp=kepakBaru()}const J=KP.jalur;
   if(J){J.t+=dt;const z=Math.min(1,J.t/J.lama),e=J.pergi?z*z*(1.6-.6*z):1-Math.pow(1-z,1.9),[x,y,s]=lengkung(J.P,e),W=document.body.clientWidth,H=document.body.clientHeight,vx=(x-KP.x)*W/(dt||1),vy=(y-KP.y)*H/(dt||1),v=Math.hypot(vx,vy);
     const arah=Math.atan2(vx,Math.max(-vy,v*.25))*57.3*.72*Math.min(1,v/150),ikut=1-Math.exp(-dt*7);KP.r+=(arah-KP.r)*ikut;KP.x=x;KP.y=y;KP.s=s;KP.tinggi+=((J.pergi?1:Math.min(1,(1-z)*3.2))-KP.tinggi)*(1-Math.exp(-dt*6));if(z>=1){KP.jalur=null;beruntun=0}}
@@ -530,7 +535,8 @@ const suaraPena=(D,lama)=>{if(!ac||ac.state!=='running'||document.hidden||!poton
     pakai.set(p,(pakai.get(p)||0)+1);const s=ac.createBufferSource(),g=ac.createGain(),m=mulai+t;s.buffer=potong.b;s.connect(g).connect(v);g.gain.setValueAtTime(1,m);g.gain.setValueAtTime(1,m+Math.max(0,d-.045));g.gain.linearRampToValueAtTime(0,m+d);s.start(m,p[0],d+.01);S.push(s);t+=d+.05}}
   pena={v,s:S}}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)diamkan()});
-const TULIS={},tulis=async(id,lama)=>{const el=$(id);TULIS[id]=TULIS[id]||siapTulis(el);const D=await TULIS[id];el.classList.add('on');
+const TULIS={},tulis=async(id,lama)=>{const el=$(id);el.classList.add('on');let D=null;try{D=await Promise.race([TULIS[id]=TULIS[id]||siapTulis(el),jeda(2500)])}catch(e){}if(!D){el.classList.add('polos');return} // HP lambat: teks biasa, jangan sampai kosong
+ 
   const {tinta,layar,y,G,T,W,H}=D,penuh=a=>{y.globalAlpha=a;y.drawImage(tinta,0,0,W,H);y.globalAlpha=1};
   if(tenang){penuh(1);return}
   const [topeng,m]=D.buat();m.lineCap=m.lineJoin='round';let g=0,i=0,t0=0;const baru=[];
@@ -544,7 +550,7 @@ const TULIS={},tulis=async(id,lama)=>{const el=$(id);TULIS[id]=TULIS[id]||siapTu
     if(e<lama+700){if(e>lama){y.globalCompositeOperation='destination-over';penuh((e-lama)/700);y.globalCompositeOperation='source-over'}requestAnimationFrame(langkah)}else{y.clearRect(0,0,W,H);penuh(1)}};
   requestAnimationFrame(langkah)};
 document.querySelectorAll('.br').forEach(e=>{e.dataset.t=e.textContent});
-Promise.race([huruf,jeda(4000)]).then(async()=>{await jeda(300);berkasPena();for(const id of['#k1t','#k2t'])await(TULIS[id]=TULIS[id]||siapTulis($(id)))});
+Promise.race([huruf,jeda(4000)]).then(async()=>{await jeda(300);berkasPena();for(const id of['#k1t','#k2t'])try{await(TULIS[id]=TULIS[id]||siapTulis($(id)))}catch(e){}});
 let lebar=innerWidth;addEventListener('resize',()=>{if(innerWidth===lebar||c0.contains('done'))return;lebar=innerWidth;for(const id of['#k1t','#k2t']){const el=$(id);if(!el)continue;TULIS[id]=siapTulis(el);if(el.classList.contains('on'))TULIS[id].then(D=>D.y.drawImage(D.tinta,0,0,D.W,D.H))}});
 let wk=[];const nanti=(f,t)=>wk.push(setTimeout(f,t+450));
 const masuk=()=>{if(c0.contains('leave'))return;diamkan();wk.forEach(clearTimeout);c0.add('off','leave');hinggap();setTimeout(()=>{c0.add('done')},1300);setTimeout(()=>{$('#kupu').remove();document.querySelectorAll('.flap').forEach(e=>e.remove())},2300)};
@@ -574,10 +580,13 @@ const retakkan=e=>{const s=$('#open'),im=s.firstChild,L=s.offsetWidth;if(tenang|
       for(const r of remah){g.save();g.globalAlpha=pudar;g.translate(r.x+r.vx*q,r.y+r.vy*q+G*q*q/2);g.rotate(r.w*q);g.scale(r.u,r.u);jalur(r.b);g.fillStyle='#4d2f0a';g.translate(.12,.3);g.fill();g.translate(-.12,-.3);jalur(r.b);g.fillStyle=r.c;g.fill();g.restore()}}
     requestAnimationFrame(gb)};gb();c0.add('retak');return TR*1000+40};
 let sedang=false;
-const buka=async e=>{if(c0.contains('go')){if(c0.contains('off'))masuk();return}if(sedang)return;putar();siapPena();if(!c0.contains('siap')){ingin=true;return}sedang=true;const tunggu=retakkan(e);if(tunggu)await jeda(tunggu);c0.add('go');
+const buka=async e=>{if(c0.contains('go')){if(c0.contains('off'))masuk();return}if(sedang)return;putar();siapPena();if(!c0.contains('siap')){ingin=true;return}sedang=true;let tunggu=0;try{tunggu=retakkan(e)}catch(x){}if(tunggu)await jeda(tunggu);c0.add('go');
   nanti(()=>$('#kupu').classList.add('ada'),850);nanti(()=>terbang(.5,.24,besar(),true),1150);nanti(()=>c0.add('off'),2850);
-  nanti(()=>tulis('#k1t',4700),2850);nanti(()=>$('#k1t').classList.add('out'),8700);nanti(()=>tulis('#k2t',5200),9400);nanti(masuk,16500)};
+  // Tiap langkah menunggu tulisan sebelumnya siap, jadi HP yang lambat tidak kehilangan teks
+  nanti(async()=>{await tulis('#k1t',4700);if(c0.contains('leave'))return;nanti(()=>$('#k1t').classList.add('out'),5400);nanti(async()=>{await tulis('#k2t',5200);if(!c0.contains('leave'))nanti(masuk,6650)},6100)},2850)};
 $('#cover').onclick=buka;
+// Kembali dari aplikasi lain: HP bisa membuang gambar amplop, jadi digambar ulang
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&c0.contains('siap')&&!c0.contains('go')&&!c0.contains('retak'))cover()});
 // Musik: mulai pelan saat amplop dibuka
 const lagu=$('#lagu');let mau=false;
 // Musik mulai sangat pelan lalu membesar perlahan: 12 detik saat dibuka, 3 detik saat tamu kembali ke halaman.
