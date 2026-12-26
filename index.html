@@ -606,7 +606,7 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){let b0=null;addEventL
 const menu=$('#menu');const DAFTAR=[['Awal',0],['Mempelai',5],['Lokasi',7],['Waktu',8],['Cerita',10],['Titip doa',14]];if(kartuKasih.length)DAFTAR.push(['Tanda kasih',15],['Ucapan',16],['Penutup',17]);DAFTAR.forEach(([n,i])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>go(i);menu.append(b)});
 $('#lbl').onclick=()=>{menu.hidden=!menu.hidden;$('#lbl').setAttribute('aria-expanded',String(!menu.hidden));[...menu.children].forEach((b,i)=>b.toggleAttribute('aria-current',at>=DAFTAR[i][1]&&at<(DAFTAR[i+1]||[0,99])[1]))};
 const isian=()=>/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
-addEventListener('focusout',()=>setTimeout(()=>{if(!isian()){scrollTo(0,0);go(at)}},60));$('#next').onclick=()=>go(at+1);$('#prev').onclick=()=>go(at-1);
+addEventListener('focusout',e=>{if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))setTimeout(()=>{if(!isian()&&menu.hidden){scrollTo(0,0);go(at)}},60)});$('#next').onclick=()=>go(at+1);$('#prev').onclick=()=>go(at-1);
 const opened=()=>$('#cover').classList.contains('done');
 let y0=null,x0,lock=0;addEventListener('pointerdown',e=>{y0=e.clientY;x0=e.clientX;if(!menu.hidden&&!e.target.closest('nav,#menu')){menu.hidden=true;$('#lbl').setAttribute('aria-expanded','false')}});
 addEventListener('pointerup',e=>{if(y0===null||!opened()||e.target.closest('input,textarea,label,button,a,nav,#menu'))return;const dy=y0-e.clientY,dx=x0-e.clientX,datar=Math.abs(dx)>Math.abs(dy)*1.2;y0=null;if(datar&&Math.abs(dx)>40)go(at+(dx>0?1:-1))}); // hanya geser kanan kiri
