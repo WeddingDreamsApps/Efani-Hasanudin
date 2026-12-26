@@ -135,6 +135,7 @@ nav button:disabled{opacity:.3}nav span{min-width:104px;text-align:center;font-s
 .dalam .dekat{opacity:0}
 #m1>svg+div+svg{transition:opacity .5s}.dalam #m1>svg+div+svg{opacity:0;transition:opacity .6s 1.1s}
 #kaca::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 7px 13px 26px #1a0408c0;transition:opacity 1s}.dalam #kaca::after{opacity:0}
+body:not(.terbuka) :is(#world,#grain,nav,.tk){visibility:hidden!important}body:not(.terbuka) #world *{visibility:inherit!important;animation-play-state:paused!important}
 #m1.luar .lp,#m1.luar .kl,#m1.luar .lintas,#m1.luar .lintas img{animation-play-state:paused}
 .kl{position:absolute;width:7px;height:5px;border-radius:70% 30% 60% 40%;background:#d9899a;opacity:0;animation:gugur 10s linear infinite}
 @keyframes gugur{0%{opacity:0;margin:0}12%{opacity:.9}85%{opacity:.8}100%{opacity:0;margin:330px 0 0 -70px;rotate:540deg}}
@@ -396,11 +397,11 @@ const jeda=ms=>new Promise(r=>setTimeout(r,ms,null)),gbr={},ambil=u=>gbr[u]||(gb
 const huruf=(async()=>{const l=document.querySelector('link[rel=stylesheet]');for(let i=0;i<30&&l.media!=='all';i++)await jeda(50);try{await Promise.all(['600 19px "Cormorant Garamond"','500 16px "Cormorant Garamond"','20px Marcellus','60px "Great Vibes"'].map(f=>document.fonts.load(f)))}catch(e){}})();
 let ingin=false;
 // Gambar isi: meja pertama dulu, lalu meja kedua, terakhir lagu
-let sudah=false;const muatIsi=async()=>{if(sudah)return;sudah=true;await muatKupu();
+let mejaSiap;const meja1=new Promise(r=>mejaSiap=r);let sudah=false;const muatIsi=async()=>{if(sudah)return;sudah=true;await muatKupu();
   for(const m of['#m1','#m2']){const tunda=[];document.querySelectorAll(m+' [data-href],'+m+' [data-src]').forEach(e=>{const h=e.dataset.href,u=h||e.dataset.src;tunda.push([e,h,u])});
     await Promise.all([...new Set(tunda.map(a=>a[2]))].map(ambil));
     const c=$('#cover').classList;while(c.contains('go')&&!c.contains('off'))await jeda(100); // jangan mengganggu animasi buka
-    tunda.forEach(([e,h,u])=>{e.setAttribute(h?'href':'src',u);e.removeAttribute(h?'data-href':'data-src')})}
+    tunda.forEach(([e,h,u])=>{e.setAttribute(h?'href':'src',u);e.removeAttribute(h?'data-href':'data-src')});if(m==='#m1'){await Promise.all([...new Set(tunda.map(a=>a[2]))].map(async u=>{try{await(await ambil(u)).decode()}catch(e){}}));mejaSiap()}}
   const l=document.getElementById('lagu');if(l.paused&&!l.currentTime){l.preload='auto';l.load()}};
 
 // Kupu-kupu marun renda putih, rancangan sendiri (pembuat-kupu.html): sayap, bayangan, dan badan digambar di satu kanvas,
@@ -553,7 +554,9 @@ document.querySelectorAll('.br').forEach(e=>{e.dataset.t=e.textContent});
 Promise.race([huruf,jeda(4000)]).then(async()=>{await jeda(300);berkasPena();for(const id of['#k1t','#k2t'])try{await(TULIS[id]=TULIS[id]||siapTulis($(id)))}catch(e){}});
 let lebar=innerWidth;addEventListener('resize',()=>{if(innerWidth===lebar||c0.contains('done'))return;lebar=innerWidth;for(const id of['#k1t','#k2t']){const el=$(id);if(!el)continue;TULIS[id]=siapTulis(el);if(el.classList.contains('on'))TULIS[id].then(D=>D.y.drawImage(D.tinta,0,0,D.W,D.H))}});
 let wk=[];const nanti=(f,t)=>wk.push(setTimeout(f,t+450));
-const masuk=()=>{if(c0.contains('leave'))return;diamkan();wk.forEach(clearTimeout);c0.add('off','leave');hinggap();setTimeout(()=>{c0.add('done')},1300);setTimeout(()=>{$('#kupu').remove();document.querySelectorAll('.flap').forEach(e=>e.remove())},2300)};
+// Isi baru digambar di sini, sesudah pembukaan selesai, dan baru diperlihatkan setelah semua gambarnya siap
+let mulaiMasuk=false;const masuk=async()=>{if(mulaiMasuk)return;mulaiMasuk=true;diamkan();wk.forEach(clearTimeout);c0.add('off');buangLipatan();const s=setTimeout(()=>{$('#skip').textContent='Sebentar, menyiapkan undangan'},700);await Promise.race([meja1,jeda(9000)]);clearTimeout(s);document.body.classList.add('terbuka');await jeda(350);await new Promise(r=>{requestAnimationFrame(()=>requestAnimationFrame(r));setTimeout(r,500)});c0.add('leave');hinggap();setTimeout(()=>{c0.add('done')},1300);setTimeout(()=>{$('#kupu').remove()},2300)};
+const buangLipatan=()=>document.querySelectorAll('.flap').forEach(e=>{const k=e.querySelector('canvas');if(k)k.width=k.height=0;e.remove()});
 // Segel retak: garis retak menjalar dari titik ketukan, lalu pecah jadi kepingan. Mengembalikan jeda (ms) sebelum lipatan terbuka
 const bunyiRetak=()=>{if(!ac)return;try{const n=ac.sampleRate,b=ac.createBuffer(1,n*.75|0,n),a=b.getChannelData(0),ledak=(t,k,l)=>{for(let i=t*n|0,j=0;i<a.length&&j<l*n*6;i++,j++)a[i]+=(Math.random()*2-1)*k*Math.exp(-j/(l*n))};
   ledak(0,.5,.004);for(let i=0;i<9;i++)ledak(.03+i*.04+Math.random()*.025,.1+Math.random()*.2,.0022);ledak(.4,.95,.009);for(let i=0;i<11;i++)ledak(.43+Math.random()*.24,.05+Math.random()*.14,.002);
@@ -581,7 +584,7 @@ const retakkan=e=>{const s=$('#open'),im=s.firstChild,L=s.offsetWidth;if(tenang|
     requestAnimationFrame(gb)};gb();c0.add('retak');return TR*1000+40};
 let sedang=false;
 const buka=async e=>{if(c0.contains('go')){if(c0.contains('off'))masuk();return}if(sedang)return;putar();siapPena();if(!c0.contains('siap')){ingin=true;return}sedang=true;let tunggu=0;try{tunggu=retakkan(e)}catch(x){}if(tunggu)await jeda(tunggu);c0.add('go');
-  nanti(()=>$('#kupu').classList.add('ada'),850);nanti(()=>terbang(.5,.24,besar(),true),1150);nanti(()=>c0.add('off'),2850);
+  nanti(()=>$('#kupu').classList.add('ada'),850);nanti(()=>terbang(.5,.24,besar(),true),1150);nanti(()=>{c0.add('off');buangLipatan()},2850);
   // Tiap langkah menunggu tulisan sebelumnya siap, jadi HP yang lambat tidak kehilangan teks
   nanti(async()=>{await tulis('#k1t',4700);if(c0.contains('leave'))return;nanti(()=>$('#k1t').classList.add('out'),5400);nanti(async()=>{await tulis('#k2t',5200);if(!c0.contains('leave'))nanti(masuk,6650)},6100)},2850)};
 $('#cover').onclick=buka;
