@@ -69,7 +69,7 @@ nav button:disabled{opacity:.3}nav span{min-width:104px;text-align:center;font-s
 .kata.out{opacity:0}
 .br{--tinta:#5a1420;position:relative;display:block;font:400 clamp(34px,calc(var(--lw)*11),50px)/1.28 'Great Vibes',cursive;color:#0000}
 .tinta{position:absolute;left:0;pointer-events:none}
-.tk .bin{font-size:1.18em;font-weight:600;margin-bottom:.15em}
+.tk .ortu{font-size:1.06em;white-space:nowrap}
 .nm{position:relative;height:min(calc(var(--lw)*46),27vh);margin-top:3vh}
 .nm .br{position:absolute;font:400 min(calc(var(--lw)*15.5),9.4vh)/1.2 'Great Vibes',cursive;letter-spacing:0;white-space:nowrap}
 .nm .a{left:8%;top:0;z-index:1}.nm .c{right:6%;top:52%;z-index:1}.nm .d{left:58%;top:4%;font-size:min(calc(var(--lw)*34),20vh);line-height:1;--tinta:#dba9a5}
@@ -155,6 +155,20 @@ nav button:disabled{opacity:.3}nav span{min-width:104px;text-align:center;font-s
 @media(max-height:720px){.tk.ats{top:3.5%}.peta{margin-top:2px}}@media(max-height:600px){.tk{font-size:16px;line-height:1.22}.tk h2{font-size:31px}.tk.ats{top:2.5%}}@media(orientation:landscape) and (max-height:500px){.tk.ats{left:calc(var(--lw)*4);margin-left:0;width:300px}}
 @media(prefers-reduced-motion:reduce){.lp,.kl,.lintas,.lintas img{animation:none!important}}
 nav #lbl{width:auto;min-width:124px;border-radius:24px;font:600 17px/1 'Cormorant Garamond',Georgia,serif;color:#f5e8cf}
+/* Tanda kasih: kartu kertas yang muncul setelah tombolnya diketuk */
+#kasih{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:16px;background:#1a0708b8;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+#kasih.on{opacity:1;visibility:visible;transition:opacity .35s}
+#kasih>div{position:relative;width:min(100%,370px);max-height:100%;overflow:auto;overscroll-behavior:contain;padding:30px 26px 24px;text-align:center;color:#4a1a16;background:radial-gradient(120% 90% at 40% 30%,#fff8 30%,#a8875a33),var(--serat,none) 0 0/340px,#f3ebdc;box-shadow:0 18px 40px #000a;transform:translateY(24px);transition:transform .5s cubic-bezier(.22,.8,.3,1);font:600 17px/1.3 'Cormorant Garamond',Georgia,serif}
+#kasih.on>div{transform:none}
+#kasih>div::before{content:"";position:absolute;inset:10px;border:1.5px solid #c9a24f;box-shadow:inset 0 0 0 3px #f3ebdc,inset 0 0 0 4px #c9a24f77;pointer-events:none}
+#kasih h2{font:400 38px/1.1 'Great Vibes',cursive;color:#7c2125;margin-bottom:6px}
+#kasih ul{list-style:none;margin:14px 0 0;padding:0}
+#kasih li{display:flex;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid #b9925a66;text-align:left}
+#kasih li div{flex:1;min-width:0}#kasih li b{display:block;font-variant-numeric:lining-nums tabular-nums;font-size:21px;line-height:1.15;letter-spacing:.03em;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
+#kasih button{min-height:44px;border-radius:99px;font:600 17px/1 'Cormorant Garamond',Georgia,serif;cursor:pointer}
+#kasih li button{flex:none;min-width:84px;padding:0 14px;border:0;background:#7c2125;color:#fbeed2}#kasih li button.ok{background:#4d6129}
+#kasih .ttpk{margin-top:12px;padding:0 28px;border:1.5px solid #a9826a;background:none;color:#7c2125}
+@media(max-height:680px){#kasih{padding:10px 12px}#kasih>div{padding:20px 22px 16px;font-size:15px;line-height:1.2}#kasih h2{font-size:29px;margin-bottom:2px}#kasih ul{margin-top:8px}#kasih li{padding:6px 2px}#kasih li b{font-size:18px;letter-spacing:0;white-space:nowrap}#kasih li button{min-width:74px;padding:0 10px}#kasih .ttpk{margin-top:6px}}
 #menu{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);width:min(296px,calc(var(--lw)*88));display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:6px;background:#3a0d10f5;border:1px solid #d9b46e80;border-radius:18px;z-index:3}
 #menu[hidden]{display:none}
 #menu button{min-height:44px;padding:0 4px;border:0;border-radius:12px;background:none;color:#f5e8cf;white-space:nowrap;font:600 17px/1 'Cormorant Garamond',Georgia,serif;cursor:pointer}
@@ -302,6 +316,7 @@ const CERITA=[
 ['Bab kedua','Menata niat, menyatukan arah','Bagi kami, perjalanan ini adalah tentang belajar saling mengenal dan menata niat. Kami ingin melangkah bersama karena Allah: saling menjaga, menguatkan dalam kebaikan, dan bertumbuh dengan hati yang terus belajar.'],
 ['Bab selanjutnya','Bismillah, menuju ibadah terpanjang','Dari satu kampus, kini kami memilih satu tujuan. Dengan niat lillah, kami melangkah menuju pernikahan, memohon rida Allah agar kebersamaan ini menjadi ibadah dan rumah kami dipenuhi sakinah, mawaddah, serta rahmah.']];
 
+let kartuKasih=[];
 // Meja kedua: hitung mundur, cerita, galeri, titip doa, ucapan
 const build2=()=>{
   const KI=250,KA=755,Y=[3060,3800,4540,5280],kertas=(x,y,r,h,isi='')=>`<g transform="translate(${x} ${y}) rotate(${r})"><g transform="scale(1 ${h/640})">${benda("kertas",430,640)}</g>${isi}</g>`;
@@ -322,8 +337,9 @@ const build2=()=>{
   const svg=`<svg viewBox="-500 2400 2000 3565"><linearGradient id="ol2" x2="0" y2="1"><stop stop-color="#5b5f2e" stop-opacity="0"/><stop offset=".13" stop-color="#5b5f2e"/><stop offset=".85" stop-color="#5b5f2e"/><stop offset="1" stop-color="#3c3f1c"/></linearGradient><pattern id="lin2" width="190" height="190" patternUnits="userSpaceOnUse"><image data-href="d3-meja.jpg" width="190" height="190"/></pattern><linearGradient id="ol3" x2="0" y2="1"><stop stop-color="#0c0d04" stop-opacity=".55"/><stop offset=".13" stop-color="#0c0d04" stop-opacity=".12"/><stop offset=".85" stop-color="#0c0d04" stop-opacity=".12"/><stop offset="1" stop-color="#0c0d04" stop-opacity=".6"/></linearGradient><rect x="-1500" y="2400" width="4000" height="3565" fill="url(#lin2)"/><rect x="-1500" y="2400" width="4000" height="3565" fill="url(#ol3)"/>
     ${hitung}${kertas(KA,Y[0],2,600,posy(160,-262,.56,165)+posy(-168,262,.5,0))}${kertas(KA,Y[1],-2,620,posy(-162,-272,.56,205)+posy(170,276,.5,-20))}${kertas(KI,Y[1],1.5,640,posy(166,-284,.52,165)+posy(-168,286,.5,0))}${FOTO.length?galeri:""}${kertas(KA,Y[2],0,730)}${ucapan}</svg>`;
   const bab=(i,x,y,r,h)=>html(x,y,r,352,h,10+i,`<small>${CERITA[i][0]}</small><h2>${CERITA[i][1]}</h2><p>${CERITA[i][2]}</p>`,'bab');
+  const REKENING=[]; // tanda kasih: ['BCA','nomor','nama pemilik']; kosong = tombolnya tidak tampil
   const form=`<h2>Titip Doa</h2><p>Tuliskan ucapan dan doa terbaik untuk kami.</p><form id="rsvp"><label>Nama tamu<input name="nama" required maxlength="100" autocomplete="name"></label><label>Ucapan dan doa<textarea name="ucapan" required maxlength="1000" placeholder="Tulis doa terbaik Anda"></textarea></label><label class="izin"><input type="checkbox" name="tampil">Ucapan saya boleh ditampilkan</label><button>Kirim Ucapan</button><p id="st" role="status"></p></form><div id="surat" role="status" tabindex="-1"></div>`;
-  document.getElementById('world').insertAdjacentHTML('beforeend',`<div id="m2">${svg}${html(KI,Y[0]+138,-1.5,300,66,9,'<a id="kal" class="tb" download="akad-hasanudin-efani.ics">Simpan ke kalender</a>')}${bab(0,KA,Y[0],2,500)}${bab(1,KA,Y[1],-2,520)}${bab(2,KI,Y[1],1.5,540)}${html(KA,Y[2],0,364,690,14,form,'form')}${html(KA,Y[3],1.5,350,500,15,'<h2>Doa &amp; Harapan</h2><div id="uc" class="gulir"><p>Ucapan dari para tamu akan tampil di sini.</p></div>','uc')}</div>`);
+  document.getElementById('world').insertAdjacentHTML('beforeend',`<div id="m2">${svg}${html(KI,Y[0]+138,-1.5,300,66,9,'<a id="kal" class="tb" download="akad-hasanudin-efani.ics">Simpan ke kalender</a>')}${bab(0,KA,Y[0],2,500)}${bab(1,KA,Y[1],-2,520)}${bab(2,KI,Y[1],1.5,540)}${html(KA,Y[2],0,364,690,14,form,'form')}${html(KA,Y[3],1.5,350,500,15,'<h2>Doa &amp; Harapan</h2><div id="uc" class="gulir"><p>Ucapan dari para tamu akan tampil di sini.</p></div>','uc')}${REKENING.length?html(KA,Y[3]+292,0,320,66,15,'<button type="button" id="bukaKasih" class="tb">Kirim Tanda Kasih</button>'):''}</div>`);kartuKasih=REKENING;
   // Kalender dan hitung mundur
   const utc=new Date(AKAD).toISOString().replace(/[-:]|\.\d{3}/g,'');
   document.getElementById('kal').href=URL.createObjectURL(new Blob([['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Undangan//ID','BEGIN:VEVENT','UID:'+utc+'@hasanudin-efani','DTSTAMP:'+utc,'DTSTART:'+utc,'SUMMARY:Akad Nikah Hasanudin & Efani Angreini','LOCATION:Rumah Mempelai Wanita\\, Hutanamale\\, Pasar Kampung Lamo\\,','  Kec. Puncak Sorik Marapi\\, Kab. Mandailing Natal\\, Sumatera Utara','END:VEVENT','END:VCALENDAR'].join('\r\n')],{type:'text/calendar'}));
@@ -432,9 +448,8 @@ const go=i=>{if(i===13&&!FOTO.length)i=at>13?12:14;at=Math.max(0,Math.min(S.leng
   document.querySelectorAll('[data-at]').forEach(e=>e.inert=+e.dataset.at!==at);$('#menu').hidden=true;$('#lbl').setAttribute('aria-expanded','false')};
 // Tujuan ikon peta; ganti dengan tautan bagikan Google Maps bila ada titik rumah yang lebih tepat
 const PETA='https://www.google.com/maps/search/?api=1&query=Pasar+Kampung+Lamo+Hutanamale+Puncak+Sorik+Marapi+Mandailing+Natal';
-const AYAH={pria:'Marsen',wanita:'Efendi'}; // nama ayah: pria tampil "Bin ...", wanita tampil "Binti ..."; kosong = tidak tampil
-const ORTU={pria:'',wanita:''}; // nama orang tua, contoh: {pria:'Bapak A<br>Ibu B',wanita:'Bapak C<br>Ibu D'}
-document.getElementById('world').insertAdjacentHTML('afterend',`<div class="tk or kiri" data-tk="5"><h2>Hasanudin</h2>${AYAH.pria?`<p class="bin">Bin ${AYAH.pria}</p>`:''}<p>${ORTU.pria?'Putra dari<br>'+ORTU.pria:'Mempelai pria'}</p></div><div class="tk or kanan" data-tk="6"><h2>Efani Angreini</h2>${AYAH.wanita?`<p class="bin">Binti ${AYAH.wanita}</p>`:''}<p>${ORTU.wanita?'Putri dari<br>'+ORTU.wanita:'Mempelai wanita'}</p></div>
+const ORTU={pria:['Putra pertama dari','Bapak Marsen','&amp; Ibu Samsiah'],wanita:['Putri kedua dari','Bapak Efendi','&amp; Ibu Ida Royani']}; // keterangan di bawah nama mempelai, satu baris tiap isian
+document.getElementById('world').insertAdjacentHTML('afterend',`<div class="tk or kiri" data-tk="5"><h2>Hasanudin</h2><p class="ortu">${ORTU.pria.join('<br>')}</p></div><div class="tk or kanan" data-tk="6"><h2>Efani Angreini</h2><p class="ortu">${ORTU.wanita.join('<br>')}</p></div>
 <div class="tk ats" data-tk="7"><h2>Lokasi</h2><p>Rumah Mempelai Wanita<br>Hutanamale, Pasar Kampung Lamo<br>Kec. Puncak Sorik Marapi<br>Kab. Mandailing Natal<br>Sumatera Utara</p><a class="peta" href="${PETA}" target="_blank" rel="noopener noreferrer" aria-label="Buka lokasi di Google Maps"><svg viewBox="0 0 40 44" aria-hidden="true"><path d="M3 22l10-4 14 4 10-4v20l-10 4-14-4-10 4z" fill="#f3ead6"/><path d="M13 18l14 4v20l-14-4z" fill="#dfe6c4"/><path d="M4 33c8-6 12 2 18-3s9-2 15-5" fill="none" stroke="#c9a24f" stroke-width="2.4"/><path d="M3 22l10-4 14 4 10-4v20l-10 4-14-4-10 4zM13 18v20M27 22v20" fill="none" stroke="#7c1426" stroke-width="1.3" stroke-linejoin="round"/><path d="M20 33C13 23 10 18 10 12a10 10 0 0120 0c0 6-3 11-10 21z" fill="#c62232" stroke="#7c1426" stroke-width="1.2"/><circle cx="20" cy="12" r="4" fill="#fff8ea"/></svg><span>Buka di Google Maps</span></a></div><div class="tk ats" data-tk="8"><h2>Akad Nikah</h2><p>Kamis, 28 Januari 2027<br>Pukul 10.30 WIB</p><h2>Resepsi</h2><p>Tanggal dan jam menyusul</p></div>`);
 build();build2();cover();go(0);
 // Butiran halus di atas meja: satu petak kecil yang diulang, ringan untuk HP
@@ -578,6 +593,15 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)lagu.pause(
 let mx=0,my=0;const miring=(a,b)=>{const j=v=>Math.max(-1,Math.min(1,v)),s=$('#kaca').style;mx+=(j(a)-mx)*.18;my+=(j(b)-my)*.18;s.setProperty('--mx',(-mx).toFixed(3));s.setProperty('--my',(-my).toFixed(3))};
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){let b0=null;addEventListener('deviceorientation',e=>{if(e.gamma===null)return;if(b0===null)b0=e.beta;miring(e.gamma/25,(e.beta-b0)/25)});addEventListener('pointermove',e=>{if(e.pointerType==='mouse')miring(e.clientX/document.body.clientWidth*2-1,e.clientY/document.body.clientHeight*2-1)})}
 // Daftar isi
+{ // Kartu tanda kasih
+  const tb=document.getElementById('bukaKasih');if(tb){const k=document.createElement('div'),salin=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0';k.append(x);x.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}x.remove();return ok}};
+  k.id='kasih';k.setAttribute('role','dialog');k.setAttribute('aria-modal','true');k.setAttribute('aria-label','Tanda kasih');
+  k.innerHTML='<div><h2>Tanda Kasih</h2><p>Doa dan restu Anda sudah sangat berarti bagi kami. Bagi yang berhalangan hadir dan ingin mengirim tanda kasih:</p><ul></ul><button type="button" class="ttpk">Tutup</button></div>';
+  for(const [bank,no,nama] of kartuKasih){const li=document.createElement('li'),d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('button');b.textContent=no;d.append(bank,b,'a.n. '+nama);s.type='button';s.textContent='Salin';s.setAttribute('aria-label','Salin nomor '+bank);let w;
+    s.onclick=async()=>{const ok=await salin(no.replace(/\D/g,''));s.textContent=ok?'Tersalin':'Gagal';s.classList.toggle('ok',ok);clearTimeout(w);w=setTimeout(()=>{s.textContent='Salin';s.classList.remove('ok')},2200)};li.append(d,s);k.querySelector('ul').append(li)}
+  const tutup=()=>{k.classList.remove('on');tb.focus({preventScroll:true})};k.querySelector('.ttpk').onclick=tutup;k.onclick=e=>{if(e.target===k)tutup()};
+  for(const n of['pointerdown','pointerup','wheel','keydown'])k.addEventListener(n,e=>{e.stopPropagation();if(n!=='keydown')return;if(e.key==='Escape')tutup();if(e.key==='Tab'){const f=[...k.querySelectorAll('button')],i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}},{passive:n==='wheel'});
+  document.body.append(k);tb.onclick=()=>{const s=$('#paper');if(s)k.style.setProperty('--serat',s.style.getPropertyValue('--serat'));k.classList.add('on');setTimeout(()=>k.querySelector('.ttpk').focus({preventScroll:true}),60)}}}
 const menu=$('#menu');const DAFTAR=[['Awal',0],['Mempelai',5],['Lokasi',7],['Waktu',8],['Cerita',10],['Titip doa',14]];DAFTAR.forEach(([n,i])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>go(i);menu.append(b)});
 $('#lbl').onclick=()=>{menu.hidden=!menu.hidden;$('#lbl').setAttribute('aria-expanded',String(!menu.hidden));[...menu.children].forEach((b,i)=>b.toggleAttribute('aria-current',at>=DAFTAR[i][1]&&at<(DAFTAR[i+1]||[0,99])[1]))};
 const isian=()=>/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
