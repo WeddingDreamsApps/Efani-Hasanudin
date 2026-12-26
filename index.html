@@ -357,14 +357,14 @@ const build2=()=>{
   const panggil=async(jalur,isi)=>{const c=new AbortController(),w=setTimeout(()=>c.abort(),15000);
     try{const r=await fetch(API+jalur,isi?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(isi),signal:c.signal}:{signal:c.signal}),d=await r.json();if(!r.ok)throw Object.assign(new Error(d.pesan),{jelas:true});return d}finally{clearTimeout(w)}};
   const fm=document.getElementById('rsvp'),E=fm.elements,st=document.getElementById('st'),uc=document.getElementById('uc'),kirim=fm.querySelector('button');
-  // Link umum (tanpa nama tamu, untuk grup): hanya nama dan ucapan, tanpa konfirmasi kehadiran
-  const umum=!(new URLSearchParams(location.search).get('to')||'').trim(),kunciId=umum?'rsvp-id-umum':'rsvp-id';
-  if(umum){fm.querySelector('.hadir').remove();E.ucapan.required=true;E.ucapan.previousSibling.textContent='Ucapan dan doa'}
+  // Link kelompok (?grup=Nama Kelompok): hanya nama dan ucapan, tanpa konfirmasi kehadiran
+  const kelompok=!!(new URLSearchParams(location.search).get('grup')||'').trim(),kunciId=kelompok?'rsvp-id-kelompok':'rsvp-id';
+  if(kelompok){fm.querySelector('.hadir').remove();E.ucapan.required=true;E.ucapan.previousSibling.textContent='Ucapan dan doa'}
   // Satu perangkat, satu jawaban: kiriman berikutnya memperbarui yang lama
   let id;try{id=localStorage.getItem(kunciId)}catch{}if(!id){id=crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));try{localStorage.setItem(kunciId,id)}catch{}}
-  E.nama.value=(new URLSearchParams(location.search).get('to')||'').slice(0,100);
+  E.nama.value=kelompok?'':(new URLSearchParams(location.search).get('to')||'').slice(0,100);
   // Segel dibuka lewat link bernama: beri tahu dashboard. Preview di komputer tidak ikut dicatat
-  window.tandaiDibuka=(ulang=1)=>{const nama=(new URLSearchParams(location.search).get('to')||'').trim().slice(0,100);if(!nama||location.protocol!=='https:')return;panggil('/buka',{nama}).catch(()=>{ulang&&setTimeout(tandaiDibuka,15000,ulang-1)})};
+  window.tandaiDibuka=(ulang=1)=>{const q=new URLSearchParams(location.search),nama=(q.get('grup')||q.get('to')||'').trim().slice(0,100);if(!nama||location.protocol!=='https:')return;panggil('/buka',{nama}).catch(()=>{ulang&&setTimeout(tandaiDibuka,15000,ulang-1)})};
   panggil('/ucapan').then(d=>{if(!d.length)return;uc.replaceChildren(...d.map(w=>{const a=document.createElement('article'),b=document.createElement('b'),p=document.createElement('p');b.textContent=w.nama;p.textContent=w.ucapan;a.append(b,p);return a}))}).catch(()=>{});
   // Tanda terkirim: isi suratnya memakai tulisan tamu sendiri
   const kartu=fm.parentElement,surat=document.getElementById('surat'),kulit=document.querySelector('link[rel=preload][href^="amplop-"]');
@@ -375,7 +375,7 @@ const build2=()=>{
     surat.querySelector('p').textContent=(E.ucapan.value.trim()?'Terima kasih atas doanya. ':'Terima kasih atas konfirmasinya. ')+(hadir?'Sampai jumpa di hari bahagia kami.':E.ucapan.value.trim()?'Doa Anda sangat berarti bagi kami.':'Doa restu Anda tetap berarti bagi kami.');
     surat.querySelector('button').onclick=async()=>{surat.classList.add('pergi');await jedaS(450);kartu.classList.remove('beres','lepas');surat.classList.remove('pergi');surat.innerHTML='';st.textContent=''};
     document.activeElement?.blur();kartu.classList.add('lepas');await jedaS(450);kartu.classList.add('beres')};
-  fm.onsubmit=async e=>{e.preventDefault();const hadir=umum?'':E.hadir.value;kirim.disabled=true;kirim.classList.add('kirim');kirim.textContent='Mengirim';st.textContent='';
+  fm.onsubmit=async e=>{e.preventDefault();const hadir=kelompok?'':E.hadir.value;kirim.disabled=true;kirim.classList.add('kirim');kirim.textContent='Mengirim';st.textContent='';
     try{await panggil('/rsvp',{id,nama:E.nama.value,ucapan:E.ucapan.value,hadir,tampil:true});await terkirim(hadir==='hadir')}
     catch(x){st.textContent=x.jelas?x.message:'Belum tersimpan. Periksa internet, lalu coba lagi.'}finally{kirim.disabled=false;kirim.classList.remove('kirim');kirim.textContent='Kirim'}};
 };
@@ -516,7 +516,7 @@ document.getElementById('world').insertAdjacentHTML('afterend',`<div class="tk o
 build();build2();cover();go(0);
 // Butiran halus di atas meja: satu petak kecil yang diulang, ringan untuk HP
 {const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d'),m=g.createImageData(160,160);for(let i=0;i<m.data.length;i+=4){m.data[i]=51;m.data[i+1]=31;m.data[i+2]=20;m.data[i+3]=Math.random()*80}g.putImageData(m,0,0);document.getElementById('grain').style.background=`url(${c.toDataURL()})`}
-const nm=new URLSearchParams(location.search).get('to');if(nm)$('#to b').textContent=nm.slice(0,60);
+const nq=new URLSearchParams(location.search),nm=nq.get('grup')||nq.get('to');if(nm)$('#to b').textContent=nm.slice(0,60);
 // Pembukaan: lipatan terbuka, kupu-kupu naik, teks muncul, lalu masuk ke isi
 
 const c0=$('#cover').classList;
