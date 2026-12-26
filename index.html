@@ -351,7 +351,7 @@ const build2=()=>{
   const utc=new Date(AKAD).toISOString().replace(/[-:]|\.\d{3}/g,'');
   document.getElementById('kal').href=URL.createObjectURL(new Blob([['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Undangan//ID','BEGIN:VEVENT','UID:'+utc+'@hasanudin-efani','DTSTAMP:'+utc,'DTSTART:'+utc,'SUMMARY:Akad Nikah Hasanudin & Efani Angreini','LOCATION:Rumah Mempelai Wanita\\, Hutanamale\\, Pasar Kampung Lamo\\,','  Kec. Puncak Sorik Marapi\\, Kab. Mandailing Natal\\, Sumatera Utara','END:VEVENT','END:VCALENDAR'].join('\r\n')],{type:'text/calendar'}));
   const tik=()=>{const s=Math.max(0,Math.floor((new Date(AKAD)-Date.now())/1000));[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].forEach((v,i)=>{const e=document.getElementById('cd'+i),x=String(v).padStart(2,'0');if(e.textContent!==x)e.textContent=x})};tik();setInterval(tik,1000);
-  // Ucapan: disimpan di Cloudflare (Worker + D1)
+  // Ucapan dan tanda undangan dibuka: disimpan di Cloudflare (Worker + D1)
   const API='https://undangan-api.hasanudin-legal.workers.dev';
   const panggil=async(jalur,isi)=>{const c=new AbortController(),w=setTimeout(()=>c.abort(),15000);
     try{const r=await fetch(API+jalur,isi?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(isi),signal:c.signal}:{signal:c.signal}),d=await r.json();if(!r.ok)throw Object.assign(new Error(d.pesan),{jelas:true});return d}finally{clearTimeout(w)}};
@@ -359,6 +359,8 @@ const build2=()=>{
   // Satu perangkat, satu jawaban: kiriman berikutnya memperbarui yang lama
   let id;try{id=localStorage.getItem('rsvp-id')}catch{}if(!id){id=crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));try{localStorage.setItem('rsvp-id',id)}catch{}}
   E.nama.value=(new URLSearchParams(location.search).get('to')||'').slice(0,100);
+  // Segel dibuka lewat link bernama: beri tahu dashboard. Preview di komputer tidak ikut dicatat
+  window.tandaiDibuka=(ulang=1)=>{const nama=(new URLSearchParams(location.search).get('to')||'').trim().slice(0,100);if(!nama||location.protocol!=='https:')return;panggil('/buka',{nama}).catch(()=>{ulang&&setTimeout(tandaiDibuka,15000,ulang-1)})};
   panggil('/ucapan').then(d=>{if(!d.length)return;uc.replaceChildren(...d.map(w=>{const a=document.createElement('article'),b=document.createElement('b'),p=document.createElement('p');b.textContent=w.nama;p.textContent=w.ucapan;a.append(b,p);return a}))}).catch(()=>{});
   // Tanda terkirim: isi suratnya memakai tulisan tamu sendiri
   const kartu=fm.parentElement,surat=document.getElementById('surat'),kulit=document.querySelector('link[rel=preload][href^="amplop-"]');
@@ -629,7 +631,7 @@ const retakkan=e=>{const s=$('#open'),im=s.firstChild,L=s.offsetWidth;if(tenang|
       for(const r of remah){g.save();g.globalAlpha=pudar;g.translate(r.x+r.vx*q,r.y+r.vy*q+G*q*q/2);g.rotate(r.w*q);g.scale(r.u,r.u);jalur(r.b);g.fillStyle='#4d2f0a';g.translate(.12,.3);g.fill();g.translate(-.12,-.3);jalur(r.b);g.fillStyle=r.c;g.fill();g.restore()}}
     requestAnimationFrame(gb)};gb();c0.add('retak');return TR*1000+40};
 let sedang=false;
-const buka=async e=>{if(c0.contains('go')){if(c0.contains('off'))masuk();return}if(sedang)return;putar();siapPena();if(!c0.contains('siap')){ingin=true;return}sedang=true;let tunggu=0;try{tunggu=retakkan(e)}catch(x){}if(tunggu)await jeda(tunggu);c0.add('go');
+const buka=async e=>{if(c0.contains('go')){if(c0.contains('off'))masuk();return}if(sedang)return;putar();siapPena();if(!c0.contains('siap')){ingin=true;return}sedang=true;tandaiDibuka();let tunggu=0;try{tunggu=retakkan(e)}catch(x){}if(tunggu)await jeda(tunggu);c0.add('go');
   nanti(()=>$('#kupu').classList.add('ada'),850);nanti(()=>terbang(.5,.24,besar(),true),1150);nanti(()=>{c0.add('off');buangLipatan()},2850);
   // Tiap langkah menunggu tulisan sebelumnya siap, jadi HP yang lambat tidak kehilangan teks
   nanti(async()=>{await tulis('#k1t',4700);if(c0.contains('leave'))return;nanti(()=>$('#k1t').classList.add('out'),5400);nanti(async()=>{await tulis('#k2t',5200);if(!c0.contains('leave'))nanti(masuk,6650)},6100)},2850)};
