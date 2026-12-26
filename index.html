@@ -516,7 +516,7 @@ document.getElementById('world').insertAdjacentHTML('afterend',`<div class="tk o
 build();build2();cover();go(0);
 // Butiran halus di atas meja: satu petak kecil yang diulang, ringan untuk HP
 {const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d'),m=g.createImageData(160,160);for(let i=0;i<m.data.length;i+=4){m.data[i]=51;m.data[i+1]=31;m.data[i+2]=20;m.data[i+3]=Math.random()*80}g.putImageData(m,0,0);document.getElementById('grain').style.background=`url(${c.toDataURL()})`}
-const nq=new URLSearchParams(location.search),nm=nq.get('grup')||nq.get('to');if(nm)$('#to b').textContent=nm.slice(0,60);
+const nq=new URLSearchParams(location.search),nm=nq.get('grup')||nq.get('to');if(nm)$('#to b').replaceChildren(...nm.slice(0,60).split(' ').flatMap(k=>{const s=document.createElement('span');s.textContent=k;s.style.cssText='display:inline;font-size:inherit;'+(k.length<=20?'white-space:nowrap':'');return[s,' ']}));
 // Pembukaan: lipatan terbuka, kupu-kupu naik, teks muncul, lalu masuk ke isi
 
 const c0=$('#cover').classList;
