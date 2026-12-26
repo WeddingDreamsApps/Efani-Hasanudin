@@ -35,7 +35,7 @@ html{-webkit-tap-highlight-color:transparent}
 .s{opacity:0;transition:opacity 1.1s .9s}.s.on{opacity:1}
 /* Kain meja yang menutup sebentar saat pindah jauh, supaya gambar halaman baru sempat lengkap dulu */
 #tirai{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 42%,#1a1a0800 30%,#0c0d0480),#474a22 url(d3-meja.jpg) 50% 50%/130px;transition:opacity .55s ease-in-out;will-change:opacity}#tirai.ada{opacity:1;transition:opacity .38s ease-in-out}
-.langsung :is(.lp,.s,#m1>svg),.langsung #kaca::after{transition:none!important}
+.langsung .s{transition:none!important}
 input,textarea{touch-action:pan-y}
 #grain{position:fixed;inset:0;pointer-events:none;opacity:.14}
 nav{position:absolute;z-index:3;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;background:#3a0d10e8;border:1px solid #d9b46e80;border-radius:99px;padding:3px}
@@ -135,13 +135,12 @@ nav button:disabled{opacity:.3}nav span{min-width:104px;text-align:center;font-s
 .gulir b{color:#ecca8a}.gulir p{overflow-wrap:anywhere}
 /* Taman 3 dimensi di dalam cermin */
 #kaca{position:absolute;left:135px;top:740px;width:420px;height:600px;border-radius:50%;clip-path:ellipse(50% 50%);overflow:hidden;background:#8ccbe6}
-.lp{position:absolute;left:50%;top:50%;transform-origin:0 0;max-width:none;will-change:transform,translate;transition:opacity .8s;animation:ayun 11s ease-in-out infinite}
+.lp{position:absolute;left:50%;top:50%;transform-origin:0 0;max-width:none;will-change:transform,translate;animation:ayun 11s ease-in-out infinite}
 @keyframes ayun{0%,100%{translate:calc((var(--mx,0) - .8)*9px*var(--p)) calc((var(--my,0) - .3)*7px*var(--p))}50%{translate:calc((var(--mx,0) + .8)*9px*var(--p)) calc((var(--my,0) + .3)*7px*var(--p))}}
-.dalam .dekat{opacity:0}
-#m1>svg+div+svg{transition:opacity .45s}.dalam #m1>svg+div+svg{opacity:0;transition:opacity .4s 1.4s}
-/* Sudah di dalam taman: meja, bingkai, dan potongan oval dilepas supaya HP hanya mengurus taman */
-.sampai #m1>svg{visibility:hidden}.sampai #kaca{clip-path:none;border-radius:0}
-#kaca::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 7px 13px 26px #1a0408c0;transition:opacity 1s}.dalam #kaca::after{opacity:0}
+#m1>svg+div+svg,#kaca::after,.dekat{will-change:opacity}.lp.dekat{will-change:transform,translate,opacity}
+/* Sudah di dalam taman: potongan oval dilepas supaya ringan */
+.sampai #kaca{clip-path:none;border-radius:0}
+#kaca::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 7px 13px 26px #1a0408c0;opacity:var(--bk,1)}
 body:not(.terbuka) :is(#world,#grain,nav,.tk){visibility:hidden!important}body:not(.terbuka) #world *{visibility:inherit!important;animation-play-state:paused!important}
 #m1.luar .lp,#m1.luar .kl,#m1.luar .lintas{animation-play-state:paused}
 .kl{position:absolute;width:7px;height:5px;border-radius:70% 30% 60% 40%;background:#d9899a;opacity:0;animation:gugur 10s linear infinite}
@@ -150,7 +149,7 @@ body:not(.terbuka) :is(#world,#grain,nav,.tk){visibility:hidden!important}body:n
 @keyframes lintas{0%{transform:translate(calc(var(--j)*-1),calc(var(--n)*-1)) rotate(-3deg)}26%{transform:translate(calc(var(--j)*-.36),calc(var(--n)*-.2)) rotate(-6deg)}42%{transform:translate(calc(var(--j)*-.1),calc(var(--n)*.3)) rotate(-1deg)}56%{transform:translate(calc(var(--j)*.12),calc(var(--n)*.1)) rotate(4deg)}74%{transform:translate(calc(var(--j)*.4),calc(var(--n)*.35)) rotate(-4deg)}100%{transform:translate(var(--j),var(--n)) rotate(-7deg)}}
 .tk{position:fixed;z-index:2;opacity:0;pointer-events:none;text-align:center;color:#4f1320;font-size:17px;line-height:1.3;font-weight:600;transition:opacity .35s}
 .tk::before{content:"";position:absolute;inset:-46px -34px;z-index:-1;background:radial-gradient(closest-side,#fffaee,#fff8e8e0 58%,#fff6e300)}
-.tk.on{opacity:1;transition:opacity 1s 1.2s}
+.tk.on{opacity:1;transition:opacity 1s var(--tt,1.2s)}
 .tk h2{font:400 36px/1.1 'Great Vibes',cursive;color:#7c1426;margin-bottom:4px}.tk h2+p{margin-bottom:12px}
 .peta{display:inline-flex;align-items:center;gap:8px;margin-top:9px;padding:6px 16px 6px 10px;min-height:44px;border-radius:99px;background:#7c1426;color:#fff6e6;border:1px solid #d9b56a;text-decoration:none;font-size:15px;box-shadow:0 3px 9px #3a0c1455;pointer-events:none}.peta svg{width:29px;height:32px;flex:none}.tk.on .peta{pointer-events:auto}.peta:active{transform:scale(.96)}.peta:focus-visible{outline:3px solid #d9b56a;outline-offset:2px}.tk:not(.on) .peta{visibility:hidden}
 .tk.or{width:min(calc(var(--lw)*43),270px);top:27%}.tk.kiri{left:max(calc(var(--lw)*4),calc(50% - 350px))}.tk.kanan{right:max(calc(var(--lw)*4),calc(50% - 350px))}
@@ -341,7 +340,7 @@ const build2=()=>{
   const foto=[[-108,-140,-5],[108,-116,4],[-106,146,4],[110,168,-4]].map(([x,y,r],i)=>`<g transform="translate(${KI+x} ${Y[2]+y}) rotate(${r})">${benda("polaroid",208,248,'transform="translate(0 8)"',24)}<clipPath id="pf${i}"><rect x="-92" y="-104" width="184" height="184"/></clipPath><g clip-path="url(#pf${i})">${FOTO[i]?`<image href="${encodeURI(FOTO[i])}" x="-92" y="-104" width="184" height="184" preserveAspectRatio="xMidYMid slice"/>`:gmb[i]}</g>${FOTO[i]?'':T(0,114,26,'foto menyusul','font-family="Great Vibes" fill="#7c5a4a"')}</g>`).join('');
   const galeri=`${foto}<g class="s s13">${T(KI,Y[2]-298,54,'Selembar Kenangan','font-family="Great Vibes" fill="#f0d79c"')}</g>`;
   const ucapan=`<g transform="translate(${KA} ${Y[3]}) rotate(1.500)"><g transform="scale(1 ${620/680})">${benda("kartum",430,680)}</g>${posy(-156,264,.6,0)}${posy(194,-312,.4,165)}</g>`;
-  const svg=`<svg viewBox="-500 2400 2000 3565"><linearGradient id="ol2" x2="0" y2="1"><stop stop-color="#5b5f2e" stop-opacity="0"/><stop offset=".13" stop-color="#5b5f2e"/><stop offset=".85" stop-color="#5b5f2e"/><stop offset="1" stop-color="#3c3f1c"/></linearGradient><pattern id="lin2" width="190" height="190" patternUnits="userSpaceOnUse"><image data-href="d3-meja.jpg" width="190" height="190"/></pattern><linearGradient id="ol3" x2="0" y2="1"><stop stop-color="#0c0d04" stop-opacity=".55"/><stop offset=".13" stop-color="#0c0d04" stop-opacity=".12"/><stop offset=".85" stop-color="#0c0d04" stop-opacity=".12"/><stop offset="1" stop-color="#0c0d04" stop-opacity=".6"/></linearGradient><rect x="-1500" y="2400" width="4000" height="3565" fill="url(#lin2)"/><rect x="-1500" y="2400" width="4000" height="3565" fill="url(#ol3)"/>
+  const svg=`<svg viewBox="-500 2400 2000 3565"><linearGradient id="ol2" x2="0" y2="1"><stop stop-color="#5b5f2e" stop-opacity="0"/><stop offset=".13" stop-color="#5b5f2e"/><stop offset=".85" stop-color="#5b5f2e"/><stop offset="1" stop-color="#3c3f1c"/></linearGradient><pattern id="lin2" width="190" height="190" patternUnits="userSpaceOnUse"><image data-href="d3-meja.jpg" width="190" height="190"/></pattern><linearGradient id="ol3" x2="0" y2="1"><stop stop-color="#10110a" stop-opacity=".46"/><stop offset=".13" stop-color="#0c0d04" stop-opacity=".12"/><stop offset=".85" stop-color="#0c0d04" stop-opacity=".12"/><stop offset="1" stop-color="#0c0d04" stop-opacity=".6"/></linearGradient><rect x="-1500" y="2400" width="4000" height="3565" fill="url(#lin2)"/><rect x="-1500" y="2400" width="4000" height="3565" fill="url(#ol3)"/>
     ${hitung}${kertas(KA,Y[0],2,600,posy(160,-262,.56,165)+posy(-168,262,.5,0))}${kertas(KA,Y[1],-2,620,posy(-162,-272,.56,205)+posy(170,276,.5,-20))}${kertas(KI,Y[1],1.5,640,posy(166,-284,.52,165)+posy(-168,286,.5,0))}${FOTO.length?galeri:""}${kertas(KA,Y[2],0,730)}${kartuKasih.length?kertas(KI,Y[3],0,730,posy(190,-344,.42,165)+posy(-194,350,.42,0)):""}${ucapan}</svg>`;
   const bab=(i,x,y,r,h)=>html(x,y,r,352,h,10+i,`<small>${CERITA[i][0]}</small><h2>${CERITA[i][1]}</h2><p>${CERITA[i][2]}</p>`,'bab');
   const form=`<h2>Titip Doa</h2><p>Tuliskan ucapan dan doa terbaik, yang dapat tampil di undangan ini.</p><form id="rsvp"><label>Nama tamu<input name="nama" required maxlength="100" autocomplete="name"></label><label>Ucapan dan doa (boleh dikosongkan)<textarea name="ucapan" maxlength="1000" placeholder="Tulis doa terbaik Anda"></textarea></label><fieldset class="hadir"><legend>Konfirmasi kehadiran</legend><label class="izin"><input type="radio" name="hadir" value="hadir" required>Hadir</label><label class="izin"><input type="radio" name="hadir" value="tidak">Tidak hadir</label></fieldset><button>Kirim</button><p id="st" role="status"></p></form><div id="surat" role="status" tabindex="-1"></div>`;
@@ -459,30 +458,34 @@ const ukur=i=>{const[x,y,w,,t]=S[i],W=document.body.clientWidth,H=document.body.
 let kini=0,antre=false,urutan=0;
 // Satu kamera untuk semua gerakan. Meja (x,y,k) dan taman (cx,cy,s) maju bersama, jadi masuk taman terasa menembus kaca
 const tuju=i=>{const{x,y,W,H,D,k}=ukur(i);let cx=0,cy=0,s=1;if(D){s=Math.max(1,Math.min(2.7,H/2/k/D[2]));cx=-(D[0]+D[3]*W/2/k/s)*1.5;cy=-D[1]*1.5}return{x,y,k,cx,cy,s}};
-let kam=null,arah=null,LP=null,rafKam=0;
+let kam=null,arah=null,LP=null,rafKam=0,pudar=-1;
 const susun=c=>{const W=document.body.clientWidth,H=document.body.clientHeight,l=kam;kam=c;
   world.style.transform=`translate(${W/2-c.x*c.k}px,${H/2-c.y*c.k}px) scale(${c.k})`;
+  // Makin dekat ke kaca, bingkai dan bayangannya memudar; kG = perbesaran saat sudah di dalam taman
+  const kG=1.03*Math.hypot(W/412,H/592),jrk=Math.max(0,Math.min(1,(c.k/kG-.6)/.37));if(jrk!==pudar){pudar=jrk;const h=(a,b)=>(1-Math.max(0,Math.min(1,(jrk-a)/(b-a)))).toFixed(3);$('#m1>svg+div+svg').style.opacity=h(.6,1);$('#kaca').style.setProperty('--bk',h(.2,.9));$('.dekat').style.opacity=h(0,.9)}
   if(!LP)LP=[...document.querySelectorAll('.lp')].map(e=>{const[d,x,y,q,m=1]=e.dataset.l.split(',').map(Number);e.style.setProperty('--p',(900/(600+d)).toFixed(3));return{e,d,x,y,q,m}});else if(l&&l.cx===c.cx&&l.cy===c.cy&&l.s===c.s)return;
   // Tiap lapisan diproyeksikan menurut jaraknya, jadi yang dekat bergerak lebih banyak
   const cz=900*(1-1/c.s),ph=600/Math.max(70,930-cz);for(const{e,d,x,y,q,m}of LP){const p=600/Math.max(70,600+d-cz),ty=d>2e3?(c.cy+114.7)*ph-370*p:c.cy*p; // danau tetap menempel di tepi rumput
     e.style.transform=`translate(${c.cx*p}px,${ty}px) scale(${(1+d/600)*p}) translate(${x}px,${y}px) scale(${m/q},${1/q})`}};
-const tiba=()=>{arah=null;if(DLM[kini]&&!antre)document.body.classList.add('sampai')};
+const tiba=()=>{arah=null;if(DLM[kini]&&!antre)document.body.classList.add('sampai');if(kini===9&&!antre)$('#m1').classList.add('luar')};
 const melaju=(b,lama)=>{cancelAnimationFrame(rafKam);if(!kam||!lama||matchMedia('(prefers-reduced-motion:reduce)').matches){susun(b);tiba();return}
-  const a=kam;arah=b;let t0=0;const maju=n=>{t0=t0||n;const b=arah,t=Math.min(1,(n-t0)/lama),e=t*t*t*(t*(6*t-15)+10),L=(p,q,r=e)=>p+(q-p)*r,k=a.k*Math.pow(b.k/a.k,e),r=Math.abs(b.k/a.k-1)<.05?e:(1/a.k-1/k)/(1/a.k-1/b.k);
+  const a=kam;arah=b;let t0=0;const maju=n=>{t0=t0||n;const b=arah,t=Math.min(1,(n-t0)/lama),E=v=>{v=Math.max(0,Math.min(1,v));return v*v*v*(v*(6*v-15)+10)},e=b.susur?E(b.susur>0?t/.64:(t-.36)/.64):E(t),L=(p,q,r=e)=>p+(q-p)*r,k=a.k*Math.pow(b.k/a.k,e),r=b.susur?E(b.susur>0?(t-.26)/.74:t/.74):Math.abs(b.k/a.k-1)<.05?e:(1/a.k-1/k)/(1/a.k-1/b.k);
     if(t===1){susun(b);tiba();return}susun({x:L(a.x,b.x,r),y:L(a.y,b.y,r),k,cx:L(a.cx,b.cx),cy:L(a.cy,b.cy),s:a.s*Math.pow(b.s/a.s,e)});rafKam=requestAnimationFrame(maju)};rafKam=requestAnimationFrame(maju)};
 const go=i=>{if(i===13&&!FOTO.length)i=at>13?12:14;if(i===15&&!kartuKasih.length)i=at>15?14:16;at=Math.max(0,Math.min(S.length-1,i));
   $('#lbl').textContent=S[at][3];$('#prev').disabled=!at;$('#next').disabled=at===S.length-1;$('#menu').hidden=true;$('#lbl').setAttribute('aria-expanded','false');
-  const dari=mejaKe(kini),ke=mejaKe(at);
-  if(!antre&&(dari===2)===(ke===2)){const sama=kini===at;kini=at;tampil(ke===1);if(sama){if(arah)arah=tuju(at);else melaju(tuju(at),0)}else melaju(tuju(at),dari!==ke?2000:ke===1?1700:1400);return}
+  const dari=mejaKe(kini),ke=mejaKe(at);document.body.style.setProperty('--tt',dari===2?'1.9s':dari!==ke?'1.5s':'1.2s');
+  // Waktu dan Hitung mundur bersebelahan: satu gerakan, mundur dari kaca lalu turun ke kartunya (atau sebaliknya)
+  if(!antre&&(kini===8&&at===9||kini===9&&at===8)){kini=at;tampil(ke===1);melaju({...tuju(at),susur:at===9?1:-1},2500);return}
+  if(!antre&&(dari===2)===(ke===2)){const sama=kini===at;kini=at;tampil(ke===1);if(sama){if(arah)arah={...tuju(at),susur:arah.susur};else melaju(tuju(at),0)}else melaju(tuju(at),dari!==ke?2000:ke===1?1700:1400);return}
   // Pindah meja: kamera mundur dari taman atau melaju ke sana, kain meja lewat, lalu meja berikutnya
   const n=++urutan,T=$('#tirai').classList,B=document.body.classList,mundur=!antre&&dari===1;antre=true;document.querySelectorAll('[data-tk].on').forEach(e=>e.classList.remove('on'));
   if(mundur){B.remove('dalam','sampai');const c=tuju(3);melaju({...c,y:c.y+190},1700)}
   setTimeout(()=>{if(n!==urutan)return;T.add('ada');setTimeout(()=>{if(n!==urutan)return;B.add('langsung');kini=at;const masuk=mejaKe(at)===1;tampil(false);melaju(tuju(masuk?3:at),0);void world.offsetWidth;
     requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{if(n!==urutan)return;B.remove('langsung');T.remove('ada');antre=false;if(masuk){tampil(true);melaju(tuju(at),2100)}},180)))},400)},mundur?1050:0)};
 const tampil=D=>{const B=document.body.classList;B.toggle('dalam',D);if(!D)B.remove('sampai');
-  document.querySelectorAll('[data-tk]').forEach(e=>{const a=D&&+e.dataset.tk===at;e.classList.toggle('on',a);e.setAttribute('aria-hidden',!a)});$('#m1').classList.toggle('luar',at>8);B.toggle('zoom',at>0);
+  document.querySelectorAll('[data-tk]').forEach(e=>{const a=D&&+e.dataset.tk===at;e.classList.toggle('on',a);e.setAttribute('aria-hidden',!a)});$('#m1').classList.toggle('luar',at>9);B.toggle('zoom',at>0);
   document.querySelectorAll('.s'+at).forEach(e=>e.classList.add('on'));hinggap();
-  const dua=mejaKe(at)===2;$('#m1').style.visibility=dua?'hidden':'';$('#m2').style.visibility=dua?'':'hidden';
+  const dua=mejaKe(at)===2;$('#m1').style.visibility=dua&&at!==9?'hidden':'';$('#m2').style.visibility=dua||at===8?'':'hidden';
   document.querySelectorAll('[data-at]').forEach(e=>e.inert=+e.dataset.at!==at)};
 // Tujuan ikon peta; ganti dengan tautan bagikan Google Maps bila ada titik rumah yang lebih tepat
 const PETA='https://www.google.com/maps/search/?api=1&query=Pasar+Kampung+Lamo+Hutanamale+Puncak+Sorik+Marapi+Mandailing+Natal';
