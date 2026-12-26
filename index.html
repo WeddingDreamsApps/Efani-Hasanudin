@@ -488,16 +488,23 @@ const susun=c=>{const W=document.body.clientWidth,H=document.body.clientHeight,l
   // Tiap lapisan diproyeksikan menurut jaraknya, jadi yang dekat bergerak lebih banyak
   const cz=900*(1-1/c.s),ph=600/Math.max(70,930-cz);for(const{e,d,x,y,q,m}of LP){const p=600/Math.max(70,600+d-cz),ty=d>2e3?(c.cy+114.7)*ph-370*p:c.cy*p; // danau tetap menempel di tepi rumput
     e.style.transform=`translate(${c.cx*p}px,${ty}px) scale(${(1+d/600)*p}) translate(${x}px,${y}px) scale(${m/q},${1/q})`}};
-const tiba=()=>{arah=null;if(DLM[kini]&&!antre)document.body.classList.add('sampai');if(kini===9&&!antre)$('#m1').classList.add('luar')};
+// Dari meja kedua ke amplop penutup (dan sebaliknya) kedua meja tampil selama kamera meluncur
+let lintas=false;const lihat=()=>{const dua=mejaKe(at)===2;$('#m1').style.visibility=dua&&at!==9&&!lintas?'hidden':'';$('#m2').style.visibility=dua||at===8||lintas?'':'hidden'};
+const tiba=()=>{arah=null;if(lintas){lintas=false;lihat()}if(DLM[kini]&&!antre)document.body.classList.add('sampai');if(kini===9&&!antre)$('#m1').classList.add('luar')};
 const melaju=(b,lama)=>{cancelAnimationFrame(rafKam);if(!kam||!lama||matchMedia('(prefers-reduced-motion:reduce)').matches){susun(b);tiba();return}
   const a=kam;arah=b;let t0=0;const maju=n=>{t0=t0||n;const b=arah,t=Math.min(1,(n-t0)/lama),E=v=>{v=Math.max(0,Math.min(1,v));return v*v*v*(v*(6*v-15)+10)},e=b.susur?E(b.susur>0?t/.64:(t-.36)/.64):E(t),L=(p,q,r=e)=>p+(q-p)*r,k=a.k*Math.pow(b.k/a.k,e),r=b.susur?E(b.susur>0?(t-.26)/.74:t/.74):Math.abs(b.k/a.k-1)<.05?e:(1/a.k-1/k)/(1/a.k-1/b.k);
-    if(t===1){susun(b);tiba();return}susun({x:L(a.x,b.x,r),y:L(a.y,b.y,r),k,cx:L(a.cx,b.cx),cy:L(a.cy,b.cy),s:a.s*Math.pow(b.s/a.s,e)});rafKam=requestAnimationFrame(maju)};rafKam=requestAnimationFrame(maju)};
+    if(t===1){susun(b);tiba();return}
+    // Lewat: mundur sampai selebar meja, meluncur, lalu mendekat lagi
+    if(b.lewat){const u=E(t/.42)*E((1-t)/.42),x=L(a.x,b.x,e);susun({x:x+(500-x)*u,y:L(a.y,b.y,e),k:k*Math.pow(Math.min(1,ukur(0).k/k),u),cx:L(a.cx,b.cx),cy:L(a.cy,b.cy),s:a.s*Math.pow(b.s/a.s,e)});rafKam=requestAnimationFrame(maju);return}
+    susun({x:L(a.x,b.x,r),y:L(a.y,b.y,r),k,cx:L(a.cx,b.cx),cy:L(a.cy,b.cy),s:a.s*Math.pow(b.s/a.s,e)});rafKam=requestAnimationFrame(maju)};rafKam=requestAnimationFrame(maju)};
 const go=i=>{if(i===13&&!FOTO.length)i=at>13?12:14;if(i===15&&!kartuKasih.length)i=at>15?14:16;at=Math.max(0,Math.min(S.length-1,i));
   $('#lbl').textContent=S[at][3];$('#prev').disabled=!at;$('#next').disabled=at===S.length-1;$('#menu').hidden=true;$('#lbl').setAttribute('aria-expanded','false');
   const dari=mejaKe(kini),ke=mejaKe(at);document.body.style.setProperty('--tt',dari===2?'1.9s':dari!==ke?'1.5s':'1.2s');
   // Waktu dan Hitung mundur bersebelahan: satu gerakan, mundur dari kaca lalu turun ke kartunya (atau sebaliknya)
   if(!antre&&(kini===8&&at===9||kini===9&&at===8)){kini=at;tampil(ke===1);melaju({...tuju(at),susur:at===9?1:-1},2500);return}
-  if(!antre&&(dari===2)===(ke===2)){const sama=kini===at;kini=at;tampil(ke===1);if(sama){if(arah)arah={...tuju(at),susur:arah.susur};else melaju(tuju(at),0)}else melaju(tuju(at),dari!==ke?2000:ke===1?1700:1400);return}
+  // Meja kedua dan bagian atas meja pertama: kamera benar-benar meluncur di atas meja, tanpa tirai
+  if(!antre&&dari+ke===2&&dari!==ke){kini=at;lintas=true;tampil(false);const c=tuju(at);melaju({...c,lewat:1},Math.min(3400,1900+Math.abs(c.y-(kam?kam.y:c.y))*.3));return}
+  if(!antre&&(dari===2)===(ke===2)){const sama=kini===at;kini=at;tampil(ke===1);if(sama){if(arah)arah={...tuju(at),susur:arah.susur,lewat:arah.lewat};else melaju(tuju(at),0)}else melaju(tuju(at),dari!==ke?2000:ke===1?1700:1400);return}
   // Pindah meja: kamera mundur dari taman atau melaju ke sana, kain meja lewat, lalu meja berikutnya
   const n=++urutan,T=$('#tirai').classList,B=document.body.classList,mundur=!antre&&dari===1;antre=true;document.querySelectorAll('[data-tk].on').forEach(e=>e.classList.remove('on'));
   if(mundur){B.remove('dalam','sampai');const c=tuju(3);melaju({...c,y:c.y+190},1700)}
@@ -506,7 +513,7 @@ const go=i=>{if(i===13&&!FOTO.length)i=at>13?12:14;if(i===15&&!kartuKasih.length
 const tampil=D=>{const B=document.body.classList;B.toggle('dalam',D);if(!D)B.remove('sampai');
   document.querySelectorAll('[data-tk]').forEach(e=>{const a=D&&+e.dataset.tk===at;e.classList.toggle('on',a);e.setAttribute('aria-hidden',!a)});$('#m1').classList.toggle('luar',at>9);B.toggle('zoom',at>0);
   document.querySelectorAll('.s'+at).forEach(e=>e.classList.add('on'));hinggap();
-  const dua=mejaKe(at)===2;$('#m1').style.visibility=dua&&at!==9?'hidden':'';$('#m2').style.visibility=dua||at===8?'':'hidden';
+  lihat();
   document.querySelectorAll('[data-at]').forEach(e=>e.inert=+e.dataset.at!==at)};
 // Tujuan ikon peta; ganti dengan tautan bagikan Google Maps bila ada titik rumah yang lebih tepat
 const PETA='https://www.google.com/maps/search/?api=1&query=Pasar+Kampung+Lamo+Hutanamale+Puncak+Sorik+Marapi+Mandailing+Natal';
