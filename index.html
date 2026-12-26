@@ -319,10 +319,10 @@ const LOGO={bca:'PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU
 // Meja kedua: hitung mundur, cerita, galeri, titip doa, ucapan
 const build2=()=>{
   const REKENING=[ // ISI NOMOR di antara tanda kutip kosong ''; yang kosong tidak tampil
-    ['BCA','','Hasanudin'],
-    ['GoPay/ShopeePay/DANA','','Hasanudin'],
-    ['BNI','','Efani Angreini'],
-    ['GoPay/ShopeePay/DANA','','Efani Angreini'],
+    ['BCA','6090487459','Hasanudin'],
+    ['GoPay/ShopeePay/DANA','08984623040','Hasanudin'],
+    ['BNI','0831711419','Efani Angreini'],
+    ['GoPay/ShopeePay/DANA','085186055547','Efani Angreini'],
   ];
   kartuKasih=REKENING.filter(r=>/\d/.test(r[1]));
   const KI=250,KA=755,Y=[3060,3800,4540,5280],kertas=(x,y,r,h,isi='')=>`<g transform="translate(${x} ${y}) rotate(${r})"><g transform="scale(1 ${h/640})">${benda("kertas",430,640)}</g>${isi}</g>`;
