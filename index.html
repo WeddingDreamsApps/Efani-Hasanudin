@@ -583,7 +583,7 @@ const siapPena=async()=>{if(potong||!ac)return;const d=await berkasPena();if(!d|
   potong={b,P:P.filter(p=>p[1]>.3)}},()=>{})};
 const diamkan=()=>{if(!pena)return;const {v,s}=pena,t=ac.currentTime;pena=null;v.gain.cancelScheduledValues(t);v.gain.setValueAtTime(v.gain.value,t);v.gain.linearRampToValueAtTime(0,t+.15);s.forEach(x=>{try{x.stop(t+.2)}catch(e){}})};
 const suaraPena=(D,lama)=>{if(!ac||ac.state!=='running'||document.hidden||!potong||!potong.P.length)return;try{
-  diamkan();const v=ac.createGain(),S=[],mulai=ac.currentTime+.01,K=lama/1000/D.T,pakai=new Map();v.gain.value=.34;v.connect(ac.destination);
+  diamkan();const v=ac.createGain(),S=[],mulai=ac.currentTime+.01,K=lama/1000/D.T,pakai=new Map();v.gain.value=.1;v.connect(ac.destination);
   for(const [a,z] of D.kata){let t=a*K;const akhir=z*K;while(akhir-t>.09){const sisa=akhir-t,p=potong.P.slice().sort((x,y)=>{const n=q=>(pakai.get(q)||0)*.6+(q[1]<sisa?(sisa-q[1])*2:q[1]-sisa);return n(x)-n(y)})[0],d=Math.min(p[1],sisa);
     pakai.set(p,(pakai.get(p)||0)+1);const s=ac.createBufferSource(),g=ac.createGain(),m=mulai+t;s.buffer=potong.b;s.connect(g).connect(v);g.gain.setValueAtTime(1,m);g.gain.setValueAtTime(1,m+Math.max(0,d-.045));g.gain.linearRampToValueAtTime(0,m+d);s.start(m,p[0],d+.01);S.push(s);t+=d+.05}}
   pena={v,s:S}}catch(e){}};
