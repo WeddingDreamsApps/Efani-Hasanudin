@@ -35,6 +35,7 @@ body{position:fixed;inset:0;font:500 17px/1.35 'Cormorant Garamond',Georgia,seri
 /* Kain meja yang menutup sebentar saat pindah jauh, supaya gambar halaman baru sempat lengkap dulu */
 #tirai{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 42%,#1a1a0800 30%,#0c0d0480),#474a22 url(d3-meja.jpg) 50% 50%/130px;transition:opacity .55s ease-in-out;will-change:opacity}#tirai.ada{opacity:1;transition:opacity .38s ease-in-out}
 .langsung :is(#world,.lp,.s,#m1>svg),.langsung #kaca::after{transition:none!important}
+input,textarea{touch-action:pan-y}
 #grain{position:fixed;inset:0;pointer-events:none;opacity:.14}
 nav{position:absolute;z-index:3;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;background:#3a0d10e8;border:1px solid #d9b46e80;border-radius:99px;padding:3px}
 nav button{width:46px;height:46px;border:0;border-radius:50%;background:none;color:#f5dfb0;font:24px/1 system-ui;cursor:pointer}
@@ -632,7 +633,7 @@ const isian=()=>/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)
 addEventListener('focusout',e=>{if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))setTimeout(()=>{if(!isian()&&menu.hidden){scrollTo(0,0);go(at)}},60)});$('#next').onclick=()=>go(at+1);$('#prev').onclick=()=>go(at-1);
 const opened=()=>$('#cover').classList.contains('done');
 let y0=null,x0,lock=0;addEventListener('pointerdown',e=>{y0=e.clientY;x0=e.clientX;if(!menu.hidden&&!e.target.closest('nav,#menu')){menu.hidden=true;$('#lbl').setAttribute('aria-expanded','false')}});
-addEventListener('pointerup',e=>{if(y0===null||!opened()||e.target.closest('input,textarea,select,nav,#menu'))return;const dy=y0-e.clientY,dx=x0-e.clientX,datar=Math.abs(dx)>Math.abs(dy)*1.2;y0=null;if(datar&&Math.abs(dx)>40){geserAkhir=Date.now();go(at+(dx>0?1:-1))}}); // hanya geser kanan kiri
+addEventListener('pointerup',e=>{if(y0===null||!opened()||e.target.closest('nav,#menu')||e.target.closest('input,textarea,select')===document.activeElement)return;const dy=y0-e.clientY,dx=x0-e.clientX,datar=Math.abs(dx)>Math.abs(dy)*1.2;y0=null;if(datar&&Math.abs(dx)>40){geserAkhir=Date.now();go(at+(dx>0?1:-1))}}); // hanya geser kanan kiri
 let geserAkhir=0;addEventListener('click',e=>{if(e.isTrusted&&Date.now()-geserAkhir<350&&!e.target.closest('nav,#menu')){e.preventDefault();e.stopPropagation()}},true); // geseran di atas tombol jangan ikut menekan tombolnya
 addEventListener('wheel',e=>{const t=Date.now();if(!opened()||t-lock<1500||Math.abs(e.deltaX||e.deltaY)<8)return;lock=t;go(at+((e.deltaX||e.deltaY)>0?1:-1))},{passive:true});
 addEventListener('keydown',e=>{if(!opened()||isian())return;if(['ArrowRight','ArrowDown'].includes(e.key))go(at+1);if(['ArrowLeft','ArrowUp'].includes(e.key))go(at-1)});
