@@ -138,6 +138,7 @@ nav button:disabled{opacity:.3}nav span{min-width:104px;text-align:center;font-s
 .lp{position:absolute;left:50%;top:50%;transform-origin:0 0;max-width:none;will-change:transform,translate;animation:ayun 11s ease-in-out infinite}
 @keyframes ayun{0%,100%{translate:calc((var(--mx,0) - .8)*9px*var(--p)) calc((var(--my,0) - .3)*7px*var(--p))}50%{translate:calc((var(--mx,0) + .8)*9px*var(--p)) calc((var(--my,0) + .3)*7px*var(--p))}}
 #m1>svg+div+svg,#kaca::after,.dekat{will-change:opacity}.lp.dekat{will-change:transform,translate,opacity}
+#papan{position:absolute;left:-20px;top:-330px;width:1060px;height:2750px;will-change:opacity;pointer-events:none}
 /* Sudah di dalam taman: potongan oval dilepas supaya ringan */
 .sampai #kaca{clip-path:none;border-radius:0}
 #kaca::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 7px 13px 26px #1a0408c0;opacity:var(--bk,1)}
@@ -403,13 +404,26 @@ const huruf=(async()=>{const l=document.querySelector('link[rel=stylesheet]');fo
 let ingin=false;
 // Gambar isi: meja pertama dulu, lalu meja kedua, terakhir lagu
 const terbangkan=g=>{if(!g)return;const B=[...document.querySelectorAll('.lintas canvas')].map(c=>({c,x:c.getContext('2d'),b:+c.dataset.baris,d:+c.dataset.kepak*1000,f:-1}));setInterval(()=>{if(document.hidden||at>8||!document.body.classList.contains('terbuka'))return;const t=performance.now();for(const m of B){const f=Math.floor(t%m.d/m.d*12);if(f===m.f)continue;m.f=f;m.x.clearRect(0,0,336,300);m.x.drawImage(g,f*336,m.b*300,336,300,0,0,336,300)}},40)};
+// Meja pertama dan bingkai digabung jadi satu kanvas tetap (sekitar 23 MB). Sebelumnya dua lapisan SVG raksasa yang membuat HP berkedip saat kamera maju
+let isiMeja=null;const lukisMeja=async()=>{
+  if(!isiMeja){if(innerWidth/innerHeight>.7)return;const[a,b]=document.querySelectorAll('#m1>svg');isiMeja=[a,b].map(s=>{const M=s.getScreenCTM().inverse();return[...s.querySelectorAll('image')].filter(e=>!e.closest('pattern')).map(e=>({u:e.getAttribute('href'),m:M.multiply(e.getScreenCTM()),k:['x','y','width','height'].map(n=>+e.getAttribute(n))}))})}
+  const G={};await Promise.all(['d3-meja.jpg',...isiMeja.flat().map(i=>i.u)].map(async n=>{G[n]=await ambil(n)}));if(Object.values(G).some(g=>!g)){if(!$('#papan'))isiMeja=null;return}
+  const lama=$('#papan'),c=lama||document.createElement('canvas'),q=1.45;if(!lama){c.id='papan';c.width=Math.round(1060*q);c.height=Math.round(2750*q)}
+  const x=c.getContext('2d');if(!x){isiMeja=null;return}x.imageSmoothingQuality='high';const dasar=()=>x.setTransform(q,0,0,q,20*q,330*q);
+  const kain=x.createPattern(G['d3-meja.jpg'],'repeat'),kk=190/G['d3-meja.jpg'].naturalWidth;dasar();x.scale(kk,kk);x.fillStyle=kain;x.fillRect(-20/kk,-330/kk,1060/kk,2750/kk);
+  dasar();x.translate(500,829.3);x.scale(2400,1899);const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(255,246,200,.16)');g.addColorStop(.45,'rgba(26,26,8,.1)');g.addColorStop(1,'rgba(12,13,4,.62)');x.fillStyle=g;x.fillRect(-1,-1,2,2);
+  const gambar=L=>L.forEach(({u,m,k:[X,Y,w,h]})=>{const i=G[u],s=Math.min(w/i.naturalWidth,h/i.naturalHeight),W=i.naturalWidth*s,H=i.naturalHeight*s;dasar();x.transform(m.a,m.b,m.c,m.d,m.e,m.f);x.drawImage(i,X+(w-W)/2,Y+(h-H)/2,W,H)});
+  gambar(isiMeja[0]);dasar();x.globalCompositeOperation='destination-out';x.fillStyle='#000';x.beginPath();x.ellipse(345,1040,209,299,0,0,7);x.fill();x.globalCompositeOperation='source-over';gambar(isiMeja[1]);
+  if(!lama){const[a,b]=document.querySelectorAll('#m1>svg');for(const s of[a,b])s.querySelectorAll('image,rect,pattern').forEach(e=>e.remove());$('#kaca').after(c,a);b.style.opacity='';
+    // Sisa SVG tinggal tulisan; lebarnya dipangkas ke bagian yang terlihat
+    for(const s of document.querySelectorAll('#m1>svg,#m2>svg')){const v=s.getAttribute('viewBox').split(' ');v[0]=-20;v[2]=1060;s.setAttribute('viewBox',v.join(' '));s.style.left='-20px';s.style.width='1060px'}pudar=-1}};
 const lukisTaman=()=>Promise.all([...document.querySelectorAll('canvas[data-gbr]')].map(async c=>{const g=await ambil(c.dataset.gbr);if(!g)return;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.clearRect(0,0,c.width,c.height);x.drawImage(g,0,0,c.width,c.height)}));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.body.classList.contains('terbuka'))lukisTaman()}); // kembali dari Google Maps: taman dilukis lagi
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.body.classList.contains('terbuka')){lukisTaman();if(isiMeja)lukisMeja()}}); // kembali dari Google Maps: taman dilukis lagi
 let mejaSiap;const meja1=new Promise(r=>mejaSiap=r);let sudah=false;const muatIsi=async()=>{if(sudah)return;sudah=true;await muatKupu();
   for(const m of['#m1','#m2']){const tunda=[];document.querySelectorAll(m+' [data-href],'+m+' [data-src]').forEach(e=>{const h=e.dataset.href,u=h||e.dataset.src;tunda.push([e,h,u])});
     await Promise.all([...new Set(tunda.map(a=>a[2]))].map(ambil));
     const c=$('#cover').classList;while(c.contains('go')&&!c.contains('off'))await jeda(100); // jangan mengganggu animasi buka
-    tunda.forEach(([e,h,u])=>{e.setAttribute('decoding','sync');e.setAttribute(h?'href':'src',u);e.removeAttribute(h?'data-href':'data-src')});if(m==='#m1'){await Promise.all([...new Set(tunda.map(a=>a[2]))].map(async u=>{try{await(await ambil(u)).decode()}catch(e){}}));await lukisTaman();terbangkan(await ambil('d3-merpati.webp'));mejaSiap()}}
+    tunda.forEach(([e,h,u])=>{e.setAttribute('decoding','sync');e.setAttribute(h?'href':'src',u);e.removeAttribute(h?'data-href':'data-src')});if(m==='#m1'){await Promise.all([...new Set(tunda.map(a=>a[2]))].map(async u=>{try{await(await ambil(u)).decode()}catch(e){}}));await lukisTaman();try{await lukisMeja()}catch(e){}terbangkan(await ambil('d3-merpati.webp'));mejaSiap()}}
   const l=document.getElementById('lagu');if(l.paused&&!l.currentTime){l.preload='auto';l.load()}};
 
 // Kupu-kupu marun renda putih, rancangan sendiri (pembuat-kupu.html): sayap, bayangan, dan badan digambar di satu kanvas,
@@ -462,7 +476,7 @@ let kam=null,arah=null,LP=null,rafKam=0,pudar=-1;
 const susun=c=>{const W=document.body.clientWidth,H=document.body.clientHeight,l=kam;kam=c;
   world.style.transform=`translate(${W/2-c.x*c.k}px,${H/2-c.y*c.k}px) scale(${c.k})`;
   // Makin dekat ke kaca, bingkai dan bayangannya memudar; kG = perbesaran saat sudah di dalam taman
-  const kG=1.03*Math.hypot(W/412,H/592),jrk=Math.max(0,Math.min(1,(c.k/kG-.6)/.37));if(jrk!==pudar){pudar=jrk;const h=(a,b)=>(1-Math.max(0,Math.min(1,(jrk-a)/(b-a)))).toFixed(3);$('#m1>svg+div+svg').style.opacity=h(.6,1);$('#kaca').style.setProperty('--bk',h(.2,.9));$('.dekat').style.opacity=h(0,.9)}
+  const kG=1.03*Math.hypot(W/412,H/592),jrk=Math.max(0,Math.min(1,(c.k/kG-.6)/.37));if(jrk!==pudar){pudar=jrk;const h=(a,b)=>(1-Math.max(0,Math.min(1,(jrk-a)/(b-a)))).toFixed(3);($('#papan')||$('#m1>svg+div+svg')).style.opacity=h(.6,1);$('#kaca').style.setProperty('--bk',h(.2,.9));$('.dekat').style.opacity=h(0,.9)}
   if(!LP)LP=[...document.querySelectorAll('.lp')].map(e=>{const[d,x,y,q,m=1]=e.dataset.l.split(',').map(Number);e.style.setProperty('--p',(900/(600+d)).toFixed(3));return{e,d,x,y,q,m}});else if(l&&l.cx===c.cx&&l.cy===c.cy&&l.s===c.s)return;
   // Tiap lapisan diproyeksikan menurut jaraknya, jadi yang dekat bergerak lebih banyak
   const cz=900*(1-1/c.s),ph=600/Math.max(70,930-cz);for(const{e,d,x,y,q,m}of LP){const p=600/Math.max(70,600+d-cz),ty=d>2e3?(c.cy+114.7)*ph-370*p:c.cy*p; // danau tetap menempel di tepi rumput
